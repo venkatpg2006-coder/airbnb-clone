@@ -157,6 +157,17 @@ npm run dev
 - `.env` files are excluded from Git using `.gitignore`.
 - Passwords are hashed using bcryptjs.
 - Authentication is handled using JWT.
+- 
+## 🌐 Live Demo
+
+- **Live Website:** https://airbnb-clone-three-ochre.vercel.app
+- **Frontend Hosting:** Vercel
+- **Backend Hosting:** Render
+- **Database:** MongoDB Atlas
+
+## 💻 GitHub Repository
+
+[https://github.com/venkatpg2006-coder/airbnb-clone](https://github.com/venkatpg2006-coder/airbnb-clone)
 
 ## 👨‍💻 Developer
 
