@@ -4,13 +4,14 @@ const router = express.Router();
 
 const Listing = require("../models/Listing");
 const authMiddleware = require("../middleware/authMiddleware");
+const hostMiddleware = require("../middleware/hostMiddleware");
 
-// CREATE PROPERTY
-router.post("/", authMiddleware, async (req, res) => {
+// CREATE PROPERTY - HOST ONLY
+router.post("/", authMiddleware, hostMiddleware, async (req, res) => {
   try {
     const listing = await Listing.create({
       ...req.body,
-      host: req.user.id
+      host: req.user._id
     });
 
     res.status(201).json(listing);
@@ -19,11 +20,11 @@ router.post("/", authMiddleware, async (req, res) => {
   }
 });
 
-// GET ALL MY PROPERTIES (HOST DASHBOARD)
-router.get("/mine/all", authMiddleware, async (req, res) => {
+// GET ALL MY PROPERTIES - HOST ONLY
+router.get("/mine/all", authMiddleware, hostMiddleware, async (req, res) => {
   try {
     const listings = await Listing.find({
-      host: req.user.id
+      host: req.user._id
     }).sort({ createdAt: -1 });
 
     res.status(200).json(listings);
@@ -32,7 +33,7 @@ router.get("/mine/all", authMiddleware, async (req, res) => {
   }
 });
 
-// GET ALL PROPERTIES WITH FILTERS
+// GET ALL PROPERTIES WITH FILTERS - PUBLIC
 router.get("/", async (req, res) => {
   try {
     const { city, maxPrice } = req.query;
@@ -69,7 +70,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET ONE PROPERTY BY ID
+// GET ONE PROPERTY BY ID - PUBLIC
 router.get("/:id", async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id)
@@ -89,8 +90,8 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// DELETE MY PROPERTY
-router.delete("/:id", authMiddleware, async (req, res) => {
+// UPDATE MY PROPERTY - HOST ONLY
+router.put("/:id", authMiddleware, hostMiddleware, async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
 
@@ -100,9 +101,55 @@ router.delete("/:id", authMiddleware, async (req, res) => {
       });
     }
 
-    if (listing.host.toString() !== req.user.id) {
+    if (listing.host.toString() !== req.user._id.toString()) {
       return res.status(403).json({
-        message: "You cannot delete another host's property"
+        message: "You cannot edit another host's property."
+      });
+    }
+
+    const allowedFields = [
+      "title",
+      "description",
+      "location",
+      "price",
+      "images",
+      "propertyType",
+      "bedrooms",
+      "bathrooms",
+      "maxGuests"
+    ];
+
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        listing[field] = req.body[field];
+      }
+    });
+
+    await listing.save();
+
+    res.status(200).json({
+      message: "Property updated successfully",
+      listing
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// DELETE MY PROPERTY - HOST ONLY
+router.delete("/:id", authMiddleware, hostMiddleware, async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.id);
+
+    if (!listing) {
+      return res.status(404).json({
+        message: "Property not found"
+      });
+    }
+
+    if (listing.host.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        message: "You cannot delete another host's property."
       });
     }
 

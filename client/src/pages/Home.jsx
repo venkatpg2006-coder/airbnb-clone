@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import api from "../api";
@@ -11,15 +12,25 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchListings = async () => {
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  // LOGOUT FUNCTION
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/";
+  };
+
+  // FETCH PROPERTIES
+  const fetchListings = async (searchCity = city, searchPrice = maxPrice) => {
     setLoading(true);
     setError("");
 
     try {
       const res = await api.get("/listings", {
         params: {
-          city: city,
-          maxPrice: maxPrice
+          city: searchCity,
+          maxPrice: searchPrice
         }
       });
 
@@ -38,59 +49,199 @@ export default function Home() {
 
   return (
     <div className="home">
-      <header className="header">
-  <h1>Airbnb</h1>
-  <p>Find your perfect stay anywhere.</p>
 
-  {JSON.parse(localStorage.getItem("user") || "null")?.role === "host" && (
-    <Link to="/dashboard">
-      <button>Host Dashboard</button>
-    </Link>
-  )}
-</header>
-      <div className="filters">
-        <input
-          type="text"
-          placeholder="Enter city"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-        />
+      {/* NAVIGATION */}
+      <nav className="home-nav">
+        <Link to="/" className="brand">
+          <span className="brand-icon">⌂</span>
+          Airbnb
+        </Link>
 
-        <input
-          type="number"
-          placeholder="Maximum price"
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(e.target.value)}
-        />
+        <div className="nav-links">
+          <a href="#properties">Explore stays</a>
+          <a href="#map">Explore map</a>
 
-        <button onClick={fetchListings}>Search</button>
-      </div>
+          {user?.role === "host" && (
+            <Link to="/dashboard">Host Dashboard</Link>
+          )}
 
-      <h2>Explore stays on the map</h2>
+          {user?.role === "guest" && (
+            <Link to="/my-bookings">My Bookings</Link>
+          )}
 
-      {!loading && !error && (
-        <ListingsMap listings={listings} />
-      )}
+          {!user ? (
+            <Link to="/login" className="nav-login">
+              Sign in
+            </Link>
+          ) : (
+            <>
+              <span className="welcome-user">
+                Hello, {user.name || "Guest"}
+              </span>
 
-      <h2>Explore available stays</h2>
+              <button
+                className="logout-button"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          )}
+        </div>
+      </nav>
 
-      {loading && <p>Loading properties...</p>}
+      {/* HERO SECTION */}
+      <section className="hero-section">
+        <div className="hero-content">
+          <span className="hero-label">
+            ✦ YOUR NEXT GETAWAY STARTS HERE
+          </span>
 
-      {error && <p className="error">{error}</p>}
+          <h1>
+            Find a place
+            <br />
+            <span>that feels like home.</span>
+          </h1>
 
-      {!loading && !error && listings.length === 0 && (
-        <p>No properties found.</p>
-      )}
+          <p>
+            Discover beautiful stays, peaceful spaces and
+            unforgettable experiences across India.
+          </p>
 
-      <div className="grid">
-        {!loading &&
-          listings.map((listing) => (
-            <ListingCard
-              key={listing._id}
-              listing={listing}
+          <a href="#properties" className="hero-button">
+            Explore stays →
+          </a>
+        </div>
+
+        <div className="hero-decoration">
+          <div className="hero-circle">
+            <span>🏡</span>
+          </div>
+
+          <div className="hero-note">
+            <strong>Feel at home.</strong>
+            <span>Wherever you go.</span>
+          </div>
+        </div>
+      </section>
+
+      {/* SEARCH SECTION */}
+      <section className="search-section">
+        <div className="search-heading">
+          <span>PLAN YOUR TRIP</span>
+          <h2>Where would you like to stay?</h2>
+        </div>
+
+        <div className="filters">
+          <div className="filter-field">
+            <label>DESTINATION</label>
+
+            <input
+              type="text"
+              placeholder="Try Chennai, Goa, Bengaluru..."
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
             />
-          ))}
-      </div>
+          </div>
+
+          <div className="filter-field">
+            <label>MAXIMUM PRICE / NIGHT</label>
+
+            <input
+              type="number"
+              placeholder="Enter your budget"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+            />
+          </div>
+
+          <button onClick={() => fetchListings()}>
+            Search stays →
+          </button>
+        </div>
+      </section>
+
+      {/* PROPERTY LISTINGS */}
+      <section className="properties-section" id="properties">
+        <div className="section-heading">
+          <div>
+            <span>CURATED FOR YOU</span>
+            <h2>Discover beautiful stays</h2>
+            <p>Find your perfect place for your next journey.</p>
+          </div>
+
+          <span className="property-count">
+            {listings.length} properties
+          </span>
+        </div>
+
+        {loading && (
+          <p className="loading-message">
+            Finding beautiful stays for you...
+          </p>
+        )}
+
+        {error && <p className="error">{error}</p>}
+
+        {!loading && !error && listings.length === 0 && (
+          <div className="empty-state">
+            <span>🏡</span>
+            <h3>No properties found</h3>
+            <p>Try another destination or change your price filter.</p>
+
+            <button
+              onClick={() => {
+                setCity("");
+                setMaxPrice("");
+                fetchListings("", "");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+
+        <div className="grid">
+          {!loading &&
+            listings.map((listing) => (
+              <ListingCard
+                key={listing._id}
+                listing={listing}
+              />
+            ))}
+        </div>
+      </section>
+
+      {/* MAP */}
+      <section className="map-section" id="map">
+        <div className="section-heading">
+          <div>
+            <span>EXPLORE LOCATIONS</span>
+            <h2>Find stays on the map</h2>
+            <p>Explore where your next adventure could take you.</p>
+          </div>
+        </div>
+
+        {!loading && !error && (
+          <ListingsMap listings={listings} />
+        )}
+      </section>
+
+      {/* FOOTER */}
+      <footer className="home-footer">
+        <Link to="/" className="brand">
+          <span className="brand-icon">⌂</span>
+          Airbnb
+        </Link>
+
+        <p>
+          Beautiful places. Memorable experiences. A place to call home.
+        </p>
+
+        <span>© 2026 Airbnb. All rights reserved.</span>
+      </footer>
+
     </div>
   );
 }
+  

@@ -4,23 +4,30 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
-const authRoutes = require("./routes/auth");
-const listingRoutes = require("./routes/listings");
-const bookingRoutes = require("./routes/bookings");
-const reviewRoutes = require("./routes/reviews");
 const dns = require("dns");
 
 // Fix Node.js DNS resolution
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
+const authRoutes = require("./routes/auth");
+const listingRoutes = require("./routes/listings");
+const bookingRoutes = require("./routes/bookings");
+const reviewRoutes = require("./routes/reviews");
+const adminRoutes = require("./routes/admin");
+const hostRegistrationRoutes = require("./routes/hostRegistration");
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/host-registration", hostRegistrationRoutes);
 
 // Test API route
 app.get("/", (req, res) => {
@@ -40,4 +47,3 @@ mongoose
   .catch((err) => {
     console.log("MongoDB connection error:", err.message);
   });
-
