@@ -1,28 +1,59 @@
 # Airbnb Clone
 
-A full-stack Airbnb-inspired property rental web application where users can explore properties, view property details, check availability, and make bookings.
+A full-stack Airbnb-inspired property rental booking web application built using React, Node.js, Express.js, and MongoDB.
 
-## Features
+## 🌐 Live Demo
 
+- **Frontend:** [Add your Vercel URL here]
+- **Backend:** [Add your Render URL here]
+
+## 📌 Project Overview
+
+This project is an Airbnb-inspired platform where guests can explore properties, register, log in, and book accommodations.
+
+Hosts can register through an authorized registration process, create property listings, and manage reservations. Administrators can manage users and authorize hosts.
+
+## 🚀 Features
+
+### Guest Features
 - User registration and login
 - Browse available properties
-- Search properties by location
-- Filter properties by maximum price
-- View detailed property information
-- Property booking with date selection
-- Check booking availability
-- Submit and view property reviews
-- Map view for properties
-- Host dashboard to manage listings
+- View property details
+- Book properties
+- View personal bookings
+- Submit property reviews
 
-## Tech Stack
+### Host Features
+- Authorized host registration with email OTP verification
+- Host login
+- Create property listings
+- Manage property reservations
+
+### Admin Features
+- Admin login
+- Admin dashboard
+- Authorize host email addresses
+- Manage platform activities
+
+### Additional Features
+- JWT-based authentication
+- Password hashing using bcryptjs
+- MongoDB Atlas database integration
+- Email OTP verification using Nodemailer
+- Interactive maps using React Leaflet
+- Date selection using React DatePicker
+- Responsive React frontend
+
+## 🛠️ Technologies Used
 
 **Frontend**
 - React.js
 - Vite
+- JavaScript
+- HTML
 - CSS
-- Axios
 - React Router
+- Axios
 - React Leaflet
 
 **Backend**
@@ -30,75 +61,109 @@ A full-stack Airbnb-inspired property rental web application where users can exp
 - Express.js
 - MongoDB Atlas
 - Mongoose
-- JWT Authentication
+- JWT
 - bcryptjs
+- Nodemailer
 
-## Project Structure
+**Deployment**
+- Vercel – Frontend hosting
+- Render – Backend hosting
+- MongoDB Atlas – Cloud database
+
+## 📂 Project Structure
 
 ```text
 airbnb-clone/
+│
 ├── client/
+│   ├── public/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── App.jsx
-│   │   └── api.js
-│   └── package.json
+│   ├── package.json
+│   └── vite.config.js
 │
 ├── server/
-│   ├── middleware/
 │   ├── models/
 │   ├── routes/
+│   ├── middleware/
+│   ├── scripts/
 │   ├── index.js
 │   └── package.json
 │
 └── README.md
 ```
 
-## Installation and Setup
+## ⚙️ Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/venkatpg2006-coder/airbnb-clone.git
-cd airbnb-clone
 ```
 
-### 2. Setup Backend
+### 2. Backend Setup
 
 ```bash
-cd server
+cd airbnb-clone/server
 npm install
 ```
 
-Create a `.env` file inside the server folder:
+Create a `.env` file inside the `server` folder:
 
 ```env
-PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
+JWT_SECRET=your_jwt_secret
+EMAIL_USER=your_email_address
+EMAIL_PASS=your_email_app_password
+PORT=5000
 ```
 
 Start the backend:
 
 ```bash
-npm run dev
+npm start
 ```
 
-### 3. Setup Frontend
+### 3. Frontend Setup
 
 Open another terminal:
 
 ```bash
-cd client
+cd airbnb-clone/client
 npm install
+```
+
+Create a `.env` file inside the `client` folder:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your browser.
+## ☁️ Deployment
 
-## Author
+- Frontend deployed using Vercel.
+- Backend deployed using Render.
+- Database hosted on MongoDB Atlas.
+- Environment variables configured separately in the hosting platforms.
 
-Venkat M
+## 🔐 Security
+
+- Environment variables are stored separately.
+- `.env` files are excluded from Git using `.gitignore`.
+- Passwords are hashed using bcryptjs.
+- Authentication is handled using JWT.
+
+## 👨‍💻 Developer
+
+**Venkat M**
 
 GitHub: [venkatpg2006-coder](https://github.com/venkatpg2006-coder)
+
+## 📄 License
+
+This project was developed for educational and portfolio purposes.
