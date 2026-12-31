@@ -14,14 +14,12 @@ export default function Home() {
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
-  // LOGOUT FUNCTION
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     window.location.href = "/";
   };
 
-  // FETCH PROPERTIES
   const fetchListings = async (searchCity = city, searchPrice = maxPrice) => {
     setLoading(true);
     setError("");
@@ -49,7 +47,6 @@ export default function Home() {
 
   return (
     <div className="home">
-
       {/* NAVIGATION */}
       <nav className="home-nav">
         <Link to="/" className="brand">
@@ -60,6 +57,10 @@ export default function Home() {
         <div className="nav-links">
           <a href="#properties">Explore stays</a>
           <a href="#map">Explore map</a>
+
+          {user?.role === "admin" && (
+            <Link to="/admin">Admin Dashboard</Link>
+          )}
 
           {user?.role === "host" && (
             <Link to="/dashboard">Host Dashboard</Link>
@@ -135,7 +136,6 @@ export default function Home() {
         <div className="filters">
           <div className="filter-field">
             <label>DESTINATION</label>
-
             <input
               type="text"
               placeholder="Try Chennai, Goa, Bengaluru..."
@@ -146,7 +146,6 @@ export default function Home() {
 
           <div className="filter-field">
             <label>MAXIMUM PRICE / NIGHT</label>
-
             <input
               type="number"
               placeholder="Enter your budget"
@@ -240,8 +239,6 @@ export default function Home() {
 
         <span>© 2026 Airbnb. All rights reserved.</span>
       </footer>
-
     </div>
   );
 }
-  
