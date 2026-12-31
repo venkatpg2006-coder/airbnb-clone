@@ -902,3 +902,108 @@ form button {
   color: var(--primary-dark);
   text-decoration: underline;
 }
+
+
+/* INTERACTIVE BUTTON ANIMATIONS */
+
+.home button,
+.home .nav-login,
+.home .brand {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.home button:hover,
+.home .nav-login:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.home button:active {
+  transform: scale(0.96);
+}
+
+/* CATEGORY CARD ANIMATION */
+
+.home img {
+  transition: transform 0.5s ease;
+}
+
+.home img:hover {
+  transform: scale(1.06);
+}
+
+/* PROPERTY CARD HOVER */
+
+.home .grid > * {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.home .grid > *:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.13);
+}
+
+/* NAVIGATION LINK ANIMATION */
+
+.home .nav-links a {
+  transition: color 0.3s ease;
+}
+
+.home .nav-links a:hover {
+  color: #c46e50;
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before,
+  .home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* BEAUTIFUL LOADING SPINNER */
+
+.loading-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 35px;
+  color: #b66c50;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.loading-message::before {
+  content: "";
+  width: 25px;
+  height: 25px;
+  border: 3px solid #ead8d0;
+  border-top-color: #b66c50;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* EMPTY PROPERTY ANIMATION */
+
+.empty-state {
+  text-align: center;
+  padding: 45px 20px;
+  animation: slideUp 0.7s ease both;
+}
+
+.empty-state > span {
+  display: inline-block;
+  font-size: 55px;
+  animation: float 2s ease-in-out infinite;
+}
