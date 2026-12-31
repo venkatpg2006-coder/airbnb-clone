@@ -5,6 +5,29 @@ import api from "../api";
 import ListingCard from "../components/ListingCard";
 import ListingsMap from "../components/ListingsMap";
 
+const categories = [
+  {
+    name: "Luxury Villas",
+    description: "Relax in beautiful private villas",
+    image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700"
+  },
+  {
+    name: "Mountain Homes",
+    description: "Escape into peaceful mountains",
+    image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=700"
+  },
+  {
+    name: "Modern Interiors",
+    description: "Stay in stylish modern homes",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700"
+  },
+  {
+    name: "Beachside Stays",
+    description: "Wake up to beautiful views",
+    image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=700"
+  }
+];
+
 export default function Home() {
   const [listings, setListings] = useState([]);
   const [city, setCity] = useState("");
@@ -31,7 +54,6 @@ export default function Home() {
           maxPrice: searchPrice
         }
       });
-
       setListings(res.data);
     } catch (err) {
       console.log(err);
@@ -47,6 +69,7 @@ export default function Home() {
 
   return (
     <div className="home">
+
       {/* NAVIGATION */}
       <nav className="home-nav">
         <Link to="/" className="brand">
@@ -71,19 +94,13 @@ export default function Home() {
           )}
 
           {!user ? (
-            <Link to="/login" className="nav-login">
-              Sign in
-            </Link>
+            <Link to="/login" className="nav-login">Sign in</Link>
           ) : (
             <>
               <span className="welcome-user">
                 Hello, {user.name || "Guest"}
               </span>
-
-              <button
-                className="logout-button"
-                onClick={handleLogout}
-              >
+              <button className="logout-button" onClick={handleLogout}>
                 Logout
               </button>
             </>
@@ -91,42 +108,133 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* HERO SECTION */}
-      <section className="hero-section">
-        <div className="hero-content">
-          <span className="hero-label">
+      {/* LARGE IMAGE HERO */}
+      <section
+        style={{
+          minHeight: "520px",
+          margin: "35px 3%",
+          borderRadius: "22px",
+          overflow: "hidden",
+          display: "flex",
+          alignItems: "center",
+          backgroundImage:
+            "linear-gradient(90deg, rgba(0,0,0,0.72), rgba(0,0,0,0.08)), url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1800')",
+          backgroundSize: "cover",
+          backgroundPosition: "center"
+        }}
+      >
+        <div style={{
+          padding: "55px",
+          maxWidth: "650px",
+          color: "white"
+        }}>
+          <span style={{
+            letterSpacing: "3px",
+            fontWeight: "bold",
+            fontSize: "13px"
+          }}>
             ✦ YOUR NEXT GETAWAY STARTS HERE
           </span>
 
-          <h1>
+          <h1 style={{
+            fontSize: "clamp(38px, 6vw, 68px)",
+            lineHeight: "1.12",
+            margin: "22px 0"
+          }}>
             Find a place
             <br />
-            <span>that feels like home.</span>
+            that feels like home.
           </h1>
 
-          <p>
-            Discover beautiful stays, peaceful spaces and
-            unforgettable experiences across India.
+          <p style={{
+            fontSize: "18px",
+            lineHeight: "1.7",
+            color: "#f5f5f5"
+          }}>
+            Discover stunning homestays, peaceful escapes
+            and unforgettable experiences across India.
           </p>
 
-          <a href="#properties" className="hero-button">
+          <a
+            href="#properties"
+            style={{
+              display: "inline-block",
+              marginTop: "25px",
+              padding: "15px 27px",
+              background: "#c46e50",
+              color: "white",
+              borderRadius: "30px",
+              textDecoration: "none",
+              fontWeight: "bold"
+            }}
+          >
             Explore stays →
           </a>
         </div>
+      </section>
 
-        <div className="hero-decoration">
-          <div className="hero-circle">
-            <span>🏡</span>
-          </div>
+      {/* STAY CATEGORIES */}
+      <section style={{ padding: "35px 4%" }}>
+        <div style={{ marginBottom: "25px" }}>
+          <span style={{
+            color: "#b66c50",
+            fontWeight: "bold",
+            letterSpacing: "2px",
+            fontSize: "12px"
+          }}>
+            FIND YOUR STYLE
+          </span>
 
-          <div className="hero-note">
-            <strong>Feel at home.</strong>
-            <span>Wherever you go.</span>
-          </div>
+          <h2 style={{ fontSize: "32px", margin: "10px 0" }}>
+            Explore beautiful stays
+          </h2>
+
+          <p style={{ color: "#777" }}>
+            From peaceful cottages to luxurious villas, find your perfect escape.
+          </p>
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+          gap: "22px"
+        }}>
+          {categories.map((category) => (
+            <div
+              key={category.name}
+              style={{
+                borderRadius: "16px",
+                overflow: "hidden",
+                background: "white",
+                boxShadow: "0 5px 22px rgba(0,0,0,0.09)"
+              }}
+            >
+              <img
+                src={category.image}
+                alt={category.name}
+                loading="lazy"
+                style={{
+                  width: "100%",
+                  height: "210px",
+                  objectFit: "cover",
+                  display: "block"
+                }}
+              />
+
+              <div style={{ padding: "17px" }}>
+                <h3 style={{ margin: "0 0 8px" }}>
+                  {category.name}
+                </h3>
+                <p style={{ margin: 0, color: "#777", fontSize: "14px" }}>
+                  {category.description}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* SEARCH SECTION */}
+      {/* SEARCH */}
       <section className="search-section">
         <div className="search-heading">
           <span>PLAN YOUR TRIP</span>
@@ -188,26 +296,20 @@ export default function Home() {
             <h3>No properties found</h3>
             <p>Try another destination or change your price filter.</p>
 
-            <button
-              onClick={() => {
-                setCity("");
-                setMaxPrice("");
-                fetchListings("", "");
-              }}
-            >
+            <button onClick={() => {
+              setCity("");
+              setMaxPrice("");
+              fetchListings("", "");
+            }}>
               Clear filters
             </button>
           </div>
         )}
 
         <div className="grid">
-          {!loading &&
-            listings.map((listing) => (
-              <ListingCard
-                key={listing._id}
-                listing={listing}
-              />
-            ))}
+          {!loading && listings.map((listing) => (
+            <ListingCard key={listing._id} listing={listing} />
+          ))}
         </div>
       </section>
 
