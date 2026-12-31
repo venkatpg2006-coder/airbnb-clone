@@ -3,8 +3,11 @@ import {
   MapContainer,
   TileLayer,
   Marker,
-  Popup
+  Popup,
+  useMap
 } from "react-leaflet";
+
+import { useEffect } from "react";
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -15,24 +18,56 @@ import shadow from "leaflet/dist/images/marker-shadow.png";
 L.Marker.prototype.options.icon = L.icon({
   iconUrl: icon,
   shadowUrl: shadow,
-  iconSize: [25, 41],
   iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowUrl: shadow
+  popupAnchor: [1, -34]
 });
+
+// Automatically adjusts the map when listings change
+function MapUpdater({ listings }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (listings.length === 0) {
+      map.setView([20.5937, 78.9629], 5);
+      return;
+    }
+
+    const positions = listings.map((listing) => [
+      Number(listing.lat),
+      Number(listing.lng)
+    ]);
+
+    if (positions.length === 1) {
+      map.setView(positions[0], 13);
+    } else {
+      const bounds = L.latLngBounds(positions);
+      map.fitBounds(bounds, {
+        padding: [50, 50],
+        maxZoom: 13
+      });
+    }
+  }, [listings, map]);
+
+  return null;
+}
 
 export default function ListingsMap({ listings = [] }) {
   const withCoords = listings.filter((listing) => {
+    if (
+      listing.lat === null ||
+      listing.lat === undefined ||
+      listing.lng === null ||
+      listing.lng === undefined ||
+      listing.lat === "" ||
+      listing.lng === ""
+    ) {
+      return false;
+    }
+
     const lat = Number(listing.lat);
     const lng = Number(listing.lng);
 
     return (
-      listing.lat !== null &&
-      listing.lat !== undefined &&
-      listing.lat !== "" &&
-      listing.lng !== null &&
-      listing.lng !== undefined &&
-      listing.lng !== "" &&
       Number.isFinite(lat) &&
       Number.isFinite(lng) &&
       lat >= -90 &&
@@ -42,35 +77,22 @@ export default function ListingsMap({ listings = [] }) {
     );
   });
 
-  const positions = withCoords.map((listing) => [
-    Number(listing.lat),
-    Number(listing.lng)
-  ]);
-
-  const center = positions.length
-    ? positions[0]
-    : [13.0827, 80.2707];
-
-  const bounds = positions.length ? positions : undefined;
-
   return (
     <MapContainer
-      key={withCoords.map((item) => item._id).join("-")}
-      center={center}
-      bounds={bounds}
-      boundsOptions={{ padding: [40, 40] }}
-      zoom={12}
+      center={[20.5937, 78.9629]}
+      zoom={5}
       style={{
         height: "450px",
         width: "100%",
-        borderRadius: "14px"
+        borderRadius: "16px"
       }}
-      scrollWheelZoom={true}
     >
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"
       />
+
+      <MapUpdater listings={withCoords} />
 
       {withCoords.map((listing) => (
         <Marker
