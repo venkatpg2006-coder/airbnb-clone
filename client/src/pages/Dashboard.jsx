@@ -285,15 +285,15 @@ export default function Dashboard() {
             required
           />
 
-          <label>Location</label>
-          <input
-            name="location"
-            value={form.location}
-            onChange={handleChange}
-            placeholder="Example: Chennai, Tamil Nadu"
-            required
-          />
-
+          
+          <label>Full Property Address</label>
+<input
+  name="location"
+  value={form.location}
+  onChange={handleChange}
+  placeholder="House number, street, area, city, state, PIN code"
+  required
+/>
           <label>Price per night (₹)</label>
           <input
             type="number"

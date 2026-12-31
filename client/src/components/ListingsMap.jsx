@@ -15,27 +15,57 @@ import shadow from "leaflet/dist/images/marker-shadow.png";
 L.Marker.prototype.options.icon = L.icon({
   iconUrl: icon,
   shadowUrl: shadow,
-  iconAnchor: [12, 41]
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowUrl: shadow
 });
 
-export default function ListingsMap({ listings }) {
-  const withCoords = listings.filter(
-    (listing) =>
-      Number.isFinite(Number(listing.lat)) &&
-      Number.isFinite(Number(listing.lng)) &&
-      listing.lat !== null &&
-      listing.lng !== null
-  );
+export default function ListingsMap({ listings = [] }) {
+  const withCoords = listings.filter((listing) => {
+    const lat = Number(listing.lat);
+    const lng = Number(listing.lng);
 
-  const center = withCoords.length
-    ? [Number(withCoords[0].lat), Number(withCoords[0].lng)]
-    : [20.5937, 78.9629];
+    return (
+      listing.lat !== null &&
+      listing.lat !== undefined &&
+      listing.lat !== "" &&
+      listing.lng !== null &&
+      listing.lng !== undefined &&
+      listing.lng !== "" &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+    );
+  });
+
+  const positions = withCoords.map((listing) => [
+    Number(listing.lat),
+    Number(listing.lng)
+  ]);
+
+  const center = positions.length
+    ? positions[0]
+    : [13.0827, 80.2707];
+
+  const bounds = positions.length ? positions : undefined;
 
   return (
     <MapContainer
+      key={withCoords.map((item) => item._id).join("-")}
       center={center}
-      zoom={5}
-      style={{ height: "400px", width: "100%" }}
+      bounds={bounds}
+      boundsOptions={{ padding: [40, 40] }}
+      zoom={12}
+      style={{
+        height: "450px",
+        width: "100%",
+        borderRadius: "14px"
+      }}
+      scrollWheelZoom={true}
     >
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -51,9 +81,13 @@ export default function ListingsMap({ listings }) {
           ]}
         >
           <Popup>
-            <strong>{listing.title}</strong>
-            <br />
-            ₹{listing.price} / night
+            <div>
+              <strong>{listing.title}</strong>
+              <br />
+              ₹{listing.price} / night
+              <br />
+              {listing.location}
+            </div>
           </Popup>
         </Marker>
       ))}
