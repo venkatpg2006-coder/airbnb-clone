@@ -6,42 +6,119 @@ const Listing = require("../models/Listing");
 const authMiddleware = require("../middleware/authMiddleware");
 const hostMiddleware = require("../middleware/hostMiddleware");
 
-// CONVERT PROPERTY ADDRESS INTO MAP COORDINATES
-async function getCoordinates(address) {
-  const url = new URL(
-    "https://nominatim.openstreetmap.org/search"
-  );
+// Cache previously searched addresses
+const coordinateCache = new Map();
 
-  url.searchParams.set("q", address + ", India");
-  url.searchParams.set("format", "jsonv2");
-  url.searchParams.set("limit", "1");
-  url.searchParams.set("countrycodes", "in");
+// Respect OpenStreetMap's public service rate limit
+let lastRequestTime = 0;
+let requestQueue = Promise.resolve();
 
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent": "StayNest/1.0"
-    },
-    signal: AbortSignal.timeout(10000)
+async function searchNominatim(query) {
+  const cacheKey = query.toLowerCase().trim();
+
+  if (coordinateCache.has(cacheKey)) {
+    return coordinateCache.get(cacheKey);
+  }
+
+  const request = requestQueue.then(async () => {
+    const wait = 1100 - (Date.now() - lastRequestTime);
+
+    if (wait > 0) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+
+    lastRequestTime = Date.now();
+
+    const url = new URL(
+      "https://nominatim.openstreetmap.org/search"
+    );
+
+    url.searchParams.set("q", query);
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("limit", "1");
+    url.searchParams.set("countrycodes", "in");
+
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent":
+          "StayNest/1.0 (https://airbnb-clone-three-ochre.vercel.app)"
+      },
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) {
+      throw new Error("Location service is unavailable.");
+    }
+
+    const results = await response.json();
+
+    if (!results.length) {
+      coordinateCache.set(cacheKey, null);
+      return null;
+    }
+
+    const lat = Number(results[0].lat);
+    const lng = Number(results[0].lon);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return null;
+    }
+
+    const coordinates = { lat, lng };
+
+    coordinateCache.set(cacheKey, coordinates);
+
+    return coordinates;
   });
 
-  if (!response.ok) {
-    throw new Error("Location service is unavailable.");
+  requestQueue = request.catch(() => null);
+
+  return request;
+}
+
+// AUTOMATIC ADDRESS FALLBACK SEARCH
+async function getCoordinates(address) {
+  const cleanParts = address
+    .split(",")
+    .map((part) => part.trim())
+    .filter(
+      (part) =>
+        part &&
+        !/^india$/i.test(part) &&
+        !/^\d{6}$/.test(part)
+    );
+
+  const queries = [];
+
+  // 1. Search the complete address
+  queries.push(cleanParts.join(", ") + ", India");
+
+  // 2. Search property name with city and state
+  if (cleanParts.length >= 3) {
+    const propertyName = cleanParts[0];
+    const cityAndState = cleanParts.slice(-2);
+
+    queries.push(
+      [propertyName, ...cityAndState].join(", ") + ", India"
+    );
+
+    // 3. Search property name with city
+    queries.push(
+      [propertyName, cityAndState[0]].join(", ") + ", India"
+    );
   }
 
-  const results = await response.json();
+  const uniqueQueries = [...new Set(queries)];
 
-  if (!results.length) {
-    return null;
+  for (const query of uniqueQueries) {
+    const coordinates = await searchNominatim(query);
+
+    if (coordinates) {
+      return coordinates;
+    }
   }
 
-  const lat = Number(results[0].lat);
-  const lng = Number(results[0].lon);
-
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-    return null;
-  }
-
-  return { lat, lng };
+  return null;
 }
 
 // CREATE PROPERTY - HOST ONLY
@@ -59,7 +136,8 @@ router.post("/", authMiddleware, hostMiddleware, async (req, res) => {
 
     if (!coordinates) {
       return res.status(400).json({
-        message: "Address not found. Please enter a more complete property address."
+        message:
+          "Location not found. Please check the property name, city and state."
       });
     }
 
@@ -176,10 +254,38 @@ router.put("/:id", authMiddleware, hostMiddleware, async (req, res) => {
       });
     }
 
+    // Recalculate coordinates if the address changes
+    if (
+      req.body.location !== undefined &&
+      req.body.location !== listing.location
+    ) {
+      if (
+        typeof req.body.location !== "string" ||
+        !req.body.location.trim()
+      ) {
+        return res.status(400).json({
+          message: "Please enter a valid property address."
+        });
+      }
+
+      const coordinates = await getCoordinates(
+        req.body.location.trim()
+      );
+
+      if (!coordinates) {
+        return res.status(400).json({
+          message: "New address not found. Please check the address."
+        });
+      }
+
+      listing.location = req.body.location.trim();
+      listing.lat = coordinates.lat;
+      listing.lng = coordinates.lng;
+    }
+
     const allowedFields = [
       "title",
       "description",
-      "location",
       "price",
       "images",
       "propertyType",
@@ -202,6 +308,8 @@ router.put("/:id", authMiddleware, hostMiddleware, async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Property update error:", error);
+
     res.status(500).json({
       message: error.message
     });
