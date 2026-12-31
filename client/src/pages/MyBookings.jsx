@@ -39,73 +39,202 @@ export default function MyBookings() {
   }, []);
 
   const formatDate = (date) => {
-    return new Date(date).toLocaleDateString("en-IN");
+    if (!date) return "Not available";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  };
+
+  const getStatusClass = (status) => {
+    const value = (status || "pending").toLowerCase();
+
+    if (value === "confirmed" || value === "paid") return "status-confirmed";
+    if (value === "cancelled") return "status-cancelled";
+    if (value === "completed" || value === "delivered") return "status-completed";
+
+    return "status-pending";
   };
 
   if (loading) {
-    return <p style={{ padding: "25px" }}>Loading your bookings...</p>;
+    return (
+      <div className="bookings-loading">
+        <div className="bookings-spinner"></div>
+        <p>Preparing your reservations...</p>
+      </div>
+    );
   }
 
   return (
-    <div style={{
-      maxWidth: "1000px",
-      margin: "auto",
-      padding: "25px"
-    }}>
-      <h1>My Bookings</h1>
+    <div className="my-bookings-page">
 
-      {msg && <p>{msg}</p>}
-
-      {!msg && bookings.length === 0 && (
+      <header className="bookings-header">
         <div>
-          <p>You haven't booked any properties yet.</p>
-          <Link to="/">Explore Properties</Link>
+          <span className="bookings-eyebrow">
+            YOUR STAYNEST JOURNEY
+          </span>
+
+          <h1>My Reservations</h1>
+
+          <p>
+            Every journey begins with a place to stay.
+            Keep track of all your beautiful getaways.
+          </p>
         </div>
-      )}
 
-      {bookings.map((booking) => (
-        <div
-          key={booking._id}
-          style={{
-            border: "1px solid #ddd",
-            borderRadius: "12px",
-            padding: "20px",
-            marginBottom: "20px"
-          }}
-        >
-          <h2>
-            {booking.listing?.title || "Property unavailable"}
-          </h2>
+        <Link to="/" className="bookings-explore-button">
+          Explore stays →
+        </Link>
+      </header>
 
-          <p>
-            Location: {booking.listing?.location || "Not available"}
-          </p>
+      <main className="bookings-container">
 
-          <p>
-            Check-in: {formatDate(booking.checkIn)}
-          </p>
+        <div className="bookings-summary">
+          <div>
+            <span className="bookings-summary-number">
+              {bookings.length}
+            </span>
+            <span className="bookings-summary-label">
+              Total reservations
+            </span>
+          </div>
 
-          <p>
-            Check-out: {formatDate(booking.checkOut)}
-          </p>
+          <span className="bookings-summary-icon">✦</span>
+        </div>
 
-          <p>
-            Guests: {booking.guestsCount}
-          </p>
+        {msg && (
+          <div className="bookings-message">
+            {msg}
+            {!localStorage.getItem("token") && (
+              <Link to="/login"> Sign in</Link>
+            )}
+          </div>
+        )}
 
-          <h3>Total: ₹{booking.totalPrice}</h3>
+        {!msg && bookings.length === 0 && (
+          <div className="bookings-empty">
+            <div className="bookings-empty-icon">⌂</div>
 
-          <p>
-            Status: <strong>{booking.status?.toUpperCase()}</strong>
-          </p>
+            <span className="bookings-eyebrow">
+              YOUR NEXT ADVENTURE AWAITS
+            </span>
 
-          {booking.listing?._id && (
-            <Link to={`/listing/${booking.listing._id}`}>
-              View Property
+            <h2>No reservations yet.</h2>
+
+            <p>
+              You haven't booked a property yet.
+              Discover a beautiful place for your next getaway.
+            </p>
+
+            <Link to="/" className="bookings-explore-button">
+              Discover beautiful stays →
             </Link>
-          )}
+          </div>
+        )}
+
+        <div className="bookings-list">
+          {bookings.map((booking) => {
+            const property = booking.listing;
+            const image = property?.images?.[0];
+
+            return (
+              <article className="booking-card" key={booking._id}>
+
+                <div className="booking-card-image">
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={property?.title || "Property"}
+                    />
+                  ) : (
+                    <div className="booking-image-placeholder">
+                      StayNest
+                    </div>
+                  )}
+
+                  <span className={`booking-status ${getStatusClass(booking.status)}`}>
+                    {booking.status || "Pending"}
+                  </span>
+                </div>
+
+                <div className="booking-card-content">
+
+                  <div className="booking-card-heading">
+                    <div>
+                      <span className="bookings-eyebrow">
+                        YOUR RESERVED STAY
+                      </span>
+
+                      <h2>
+                        {property?.title || "Property unavailable"}
+                      </h2>
+
+                      <p className="booking-location">
+                        ⌖ {property?.location || "Location unavailable"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="booking-details-grid">
+
+                    <div>
+                      <span>CHECK-IN</span>
+                      <strong>{formatDate(booking.checkIn)}</strong>
+                    </div>
+
+                    <div>
+                      <span>CHECK-OUT</span>
+                      <strong>{formatDate(booking.checkOut)}</strong>
+                    </div>
+
+                    <div>
+                      <span>GUESTS</span>
+                      <strong>
+                        {booking.guestsCount}{" "}
+                        {Number(booking.guestsCount) === 1 ? "Guest" : "Guests"}
+                      </strong>
+                    </div>
+
+                  </div>
+
+                  <div className="booking-card-bottom">
+
+                    <div>
+                      <span className="booking-total-label">
+                        TOTAL PRICE
+                      </span>
+
+                      <strong className="booking-total-price">
+                        ₹{Number(booking.totalPrice || 0).toLocaleString("en-IN")}
+                      </strong>
+                    </div>
+
+                    {property?._id && (
+                      <Link
+                        to={`/listing/${property._id}`}
+                        className="booking-view-button"
+                      >
+                        View property →
+                      </Link>
+                    )}
+
+                  </div>
+
+                </div>
+              </article>
+            );
+          })}
         </div>
-      ))}
+
+      </main>
+
+      <footer className="bookings-footer">
+        <span>STAYNEST</span>
+        <p>Find your place. Create your memories.</p>
+      </footer>
+
     </div>
   );
 }

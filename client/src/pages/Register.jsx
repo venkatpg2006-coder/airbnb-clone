@@ -1,5 +1,4 @@
 
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
@@ -53,70 +52,99 @@ export default function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-icon">🏡</div>
 
-        <h1>Create Account</h1>
+        <Link to="/" className="auth-brand">
+          <span className="auth-brand-mark">S</span>
+          <span>StayNest</span>
+        </Link>
 
-        <p className="auth-subtitle">
-          Join us and discover beautiful places to stay.
-        </p>
+        <div className="auth-heading">
+          <span className="auth-eyebrow">
+            YOUR JOURNEY BEGINS HERE
+          </span>
+
+          <h1>Create your account.</h1>
+
+          <p>
+            Discover beautiful destinations and unforgettable stays.
+          </p>
+        </div>
 
         <form className="auth-form" onSubmit={handleRegister}>
 
-          <label>Full Name</label>
+          <label htmlFor="register-name">
+            Full name
+          </label>
 
           <input
+            id="register-name"
             type="text"
-            placeholder="Enter your name"
+            placeholder="Enter your full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
             required
           />
 
-          <label>Email Address</label>
+          <label htmlFor="register-email">
+            Email address
+          </label>
 
           <input
+            id="register-email"
             type="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="register-password">
+            Create password
+          </label>
 
           <input
+            id="register-password"
             type="password"
-            placeholder="Create a password"
+            placeholder="At least 6 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
             minLength={6}
             required
           />
 
-          <p style={{
-            fontSize: "13px",
-            color: "#777",
-            marginTop: "5px"
-          }}>
+          <p className="register-note">
             New accounts are registered as Customer accounts.
           </p>
 
-          {error && <p className="auth-error">{error}</p>}
+          {error && (
+            <p className="auth-error">{error}</p>
+          )}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Creating Account..." : "Create Account"}
+            {loading ? "Creating your account..." : "Create account"}
           </button>
 
         </form>
 
-        <p className="auth-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
+        <div className="auth-divider">
+          <span>ALREADY A MEMBER?</span>
+        </div>
+
+        <div className="auth-footer">
+          <p>Welcome back! Continue your journey.</p>
+
+          <Link to="/login" className="signup-link">
+            Sign in to your account →
+          </Link>
+        </div>
 
         <Link to="/" className="auth-home-link">
-          ← Back to home
+          ← Return to homepage
         </Link>
+
       </div>
     </div>
   );

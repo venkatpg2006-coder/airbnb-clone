@@ -28,7 +28,6 @@ export default function Dashboard() {
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
-
   const [updatingBooking, setUpdatingBooking] = useState("");
 
   const [form, setForm] = useState(emptyForm);
@@ -37,12 +36,9 @@ export default function Dashboard() {
     Authorization: "Bearer " + token
   };
 
-  // LOAD MY PROPERTIES
   const loadListings = async () => {
     try {
-      const response = await api.get("/listings/mine/all", {
-        headers
-      });
+      const response = await api.get("/listings/mine/all", { headers });
       setListings(response.data);
     } catch (error) {
       setMessage(error.response?.data?.message || "Unable to load properties");
@@ -51,12 +47,9 @@ export default function Dashboard() {
     }
   };
 
-  // LOAD CUSTOMER RESERVATIONS
   const loadReservations = async () => {
     try {
-      const response = await api.get("/bookings/host/reservations", {
-        headers
-      });
+      const response = await api.get("/bookings/host/reservations", { headers });
       setReservations(response.data);
     } catch (error) {
       setMessage(error.response?.data?.message || "Unable to load reservations");
@@ -65,7 +58,6 @@ export default function Dashboard() {
     }
   };
 
-  // HANDLE FORM INPUTS
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -73,14 +65,24 @@ export default function Dashboard() {
     });
   };
 
-  // RESET FORM
   const resetForm = () => {
     setForm(emptyForm);
     setEditingId(null);
     setShowForm(false);
   };
 
-  // ADD NEW PROPERTY
+  const getPropertyData = () => ({
+    title: form.title,
+    description: form.description,
+    location: form.location,
+    price: Number(form.price),
+    images: form.image.trim() ? [form.image.trim()] : [],
+    propertyType: form.propertyType,
+    bedrooms: Number(form.bedrooms),
+    bathrooms: Number(form.bathrooms),
+    maxGuests: Number(form.maxGuests)
+  });
+
   const addProperty = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -88,19 +90,7 @@ export default function Dashboard() {
     try {
       setSaving(true);
 
-      const propertyData = {
-        title: form.title,
-        description: form.description,
-        location: form.location,
-        price: Number(form.price),
-        images: form.image.trim() ? [form.image.trim()] : [],
-        propertyType: form.propertyType,
-        bedrooms: Number(form.bedrooms),
-        bathrooms: Number(form.bathrooms),
-        maxGuests: Number(form.maxGuests)
-      };
-
-      const response = await api.post("/listings", propertyData, {
+      const response = await api.post("/listings", getPropertyData(), {
         headers
       });
 
@@ -118,7 +108,6 @@ export default function Dashboard() {
     }
   };
 
-  // OPEN PROPERTY FOR EDITING
   const editProperty = (listing) => {
     setEditingId(listing._id);
 
@@ -143,7 +132,6 @@ export default function Dashboard() {
     });
   };
 
-  // UPDATE EXISTING PROPERTY
   const updateProperty = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -151,21 +139,9 @@ export default function Dashboard() {
     try {
       setSaving(true);
 
-      const propertyData = {
-        title: form.title,
-        description: form.description,
-        location: form.location,
-        price: Number(form.price),
-        images: form.image.trim() ? [form.image.trim()] : [],
-        propertyType: form.propertyType,
-        bedrooms: Number(form.bedrooms),
-        bathrooms: Number(form.bathrooms),
-        maxGuests: Number(form.maxGuests)
-      };
-
       const response = await api.put(
         "/listings/" + editingId,
-        propertyData,
+        getPropertyData(),
         { headers }
       );
 
@@ -180,15 +156,12 @@ export default function Dashboard() {
       resetForm();
       setMessage("Property updated successfully!");
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to update property"
-      );
+      setMessage(error.response?.data?.message || "Unable to update property");
     } finally {
       setSaving(false);
     }
   };
 
-  // DELETE PROPERTY
   const deleteListing = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this property?"
@@ -209,13 +182,10 @@ export default function Dashboard() {
 
       setMessage("Property deleted successfully");
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to delete property"
-      );
+      setMessage(error.response?.data?.message || "Unable to delete property");
     }
   };
 
-  // CONFIRM OR CANCEL RESERVATION
   const updateReservation = async (bookingId, status) => {
     const action = status === "confirmed" ? "confirm" : "cancel";
 
@@ -236,17 +206,16 @@ export default function Dashboard() {
       );
 
       await loadReservations();
-      setMessage(`Reservation ${action}ed successfully.`);
-    } catch (error) {
       setMessage(
-        error.response?.data?.message || "Unable to update reservation"
-      );
+  `Reservation ${status === "confirmed" ? "confirmed" : "cancelled"} successfully.`
+);
+    } catch (error) {
+      setMessage(error.response?.data?.message || "Unable to update reservation");
     } finally {
       setUpdatingBooking("");
     }
   };
 
-  // LOAD DASHBOARD DATA
   useEffect(() => {
     if (user?.role === "host" && token) {
       loadListings();
@@ -256,15 +225,6 @@ export default function Dashboard() {
       setReservationsLoading(false);
     }
   }, []);
-
-  if (!token || user?.role !== "host") {
-    return (
-      <div style={{ padding: "50px", textAlign: "center" }}>
-        <h2>Access Denied</h2>
-        <p>Only authorized hosts can access this dashboard.</p>
-      </div>
-    );
-  }
 
   const formatDate = (date) => {
     if (!date) return "Not available";
@@ -276,397 +236,455 @@ export default function Dashboard() {
     });
   };
 
-  const inputStyle = {
-    width: "100%",
-    padding: "12px",
-    border: "1px solid #ddd",
-    borderRadius: "8px",
-    fontSize: "14px",
-    boxSizing: "border-box"
+  const totalRevenue = reservations
+    .filter((booking) => booking.status === "confirmed")
+    .reduce((sum, booking) => sum + Number(booking.totalPrice || 0), 0);
+
+  const pendingCount = reservations.filter(
+    (booking) => booking.status === "pending"
+  ).length;
+
+  const confirmedCount = reservations.filter(
+    (booking) => booking.status === "confirmed"
+  ).length;
+
+  const getStatusClass = (status) => {
+    if (status === "confirmed") return "host-status-confirmed";
+    if (status === "cancelled") return "host-status-cancelled";
+    return "host-status-pending";
   };
 
-  const primaryButton = {
-    padding: "12px 20px",
-    border: "none",
-    borderRadius: "8px",
-    background: "#304b3f",
-    color: "white",
-    cursor: "pointer",
-    fontWeight: "600"
-  };
-
-  const secondaryButton = {
-    padding: "12px 20px",
-    border: "1px solid #304b3f",
-    borderRadius: "8px",
-    background: "white",
-    color: "#304b3f",
-    cursor: "pointer",
-    fontWeight: "600"
-  };
-
-  return (
-    <div style={{
-      maxWidth: "1150px",
-      margin: "30px auto",
-      padding: "20px"
-    }}>
-
-      <h1>Host Dashboard</h1>
-      <p>Manage your properties and customer reservations.</p>
-
-      {message && (
-        <p style={{
-          padding: "12px",
-          background: "#f2ece3",
-          borderRadius: "8px",
-          color: "#304b3f"
-        }}>
-          {message}
-        </p>
-      )}
-
-      {/* PROPERTY MANAGEMENT */}
-
-      <h2>My Properties ({listings.length})</h2>
-
-      <button
-        onClick={() => {
-          if (showForm) {
-            resetForm();
-          } else {
-            setForm(emptyForm);
-            setEditingId(null);
-            setShowForm(true);
-          }
-        }}
-        style={{ ...primaryButton, margin: "15px 0" }}
-      >
-        {showForm ? "Close Form" : "+ Add New Property"}
-      </button>
-
-      {showForm && (
-        <form
-          onSubmit={editingId ? updateProperty : addProperty}
-          style={{
-            display: "grid",
-            gap: "14px",
-            maxWidth: "600px",
-            padding: "22px",
-            border: "1px solid #ddd",
-            borderRadius: "12px",
-            marginBottom: "30px",
-            background: "#fff"
-          }}
-        >
-          <h2>{editingId ? "Edit Property" : "Add a New Property"}</h2>
-
-          <label>Property Name</label>
-          <input
-            style={inputStyle}
-            name="title"
-            value={form.title}
-            onChange={handleChange}
-            placeholder="Example: Sea View Hotel"
-            required
-          />
-
-          <label>Description</label>
-          <textarea
-            style={inputStyle}
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-            placeholder="Describe your property..."
-            required
-            rows="4"
-          />
-
-          <label>Full Property Address</label>
-          <input
-            style={inputStyle}
-            name="location"
-            value={form.location}
-            onChange={handleChange}
-            placeholder="House number, street, area, city, state, PIN code"
-            required
-          />
-
-          <label>Price per night (₹)</label>
-          <input
-            style={inputStyle}
-            type="number"
-            name="price"
-            value={form.price}
-            onChange={handleChange}
-            min="1"
-            required
-          />
-
-          <label>Property Image URL</label>
-          <input
-            style={inputStyle}
-            type="url"
-            name="image"
-            value={form.image}
-            onChange={handleChange}
-            placeholder="Paste a direct image URL"
-          />
-
-          <label>Property Type</label>
-          <select
-            style={inputStyle}
-            name="propertyType"
-            value={form.propertyType}
-            onChange={handleChange}
-          >
-            <option value="Hotel">Hotel</option>
-            <option value="Apartment">Apartment</option>
-            <option value="Villa">Villa</option>
-            <option value="House">House</option>
-            <option value="Resort">Resort</option>
-          </select>
-
-          <label>Bedrooms</label>
-          <input
-            style={inputStyle}
-            type="number"
-            name="bedrooms"
-            value={form.bedrooms}
-            onChange={handleChange}
-            min="1"
-            required
-          />
-
-          <label>Bathrooms</label>
-          <input
-            style={inputStyle}
-            type="number"
-            name="bathrooms"
-            value={form.bathrooms}
-            onChange={handleChange}
-            min="1"
-            required
-          />
-
-          <label>Maximum Guests</label>
-          <input
-            style={inputStyle}
-            type="number"
-            name="maxGuests"
-            value={form.maxGuests}
-            onChange={handleChange}
-            min="1"
-            required
-          />
-
-          <div style={{
-            display: "flex",
-            gap: "12px",
-            flexWrap: "wrap"
-          }}>
-            <button
-              type="submit"
-              disabled={saving}
-              style={primaryButton}
-            >
-              {saving
-                ? editingId ? "Updating..." : "Adding..."
-                : editingId ? "Save Changes" : "Save Property"}
-            </button>
-
-            {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                style={secondaryButton}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
-      )}
-
-      {loading && <p>Loading properties...</p>}
-
-      {!loading && listings.length === 0 && (
-        <p>You haven't added any properties yet.</p>
-      )}
-
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-        gap: "20px"
-      }}>
-        {listings.map((listing) => (
-          <div
-            key={listing._id}
-            style={{
-              border: "1px solid #ddd",
-              padding: "15px",
-              borderRadius: "12px",
-              background: "#fff"
-            }}
-          >
-            {listing.images?.length > 0 && (
-              <img
-                src={listing.images[0]}
-                alt={listing.title}
-                style={{
-                  width: "100%",
-                  height: "180px",
-                  objectFit: "cover",
-                  borderRadius: "8px"
-                }}
-              />
-            )}
-
-            <h3>{listing.title}</h3>
-            <p>{listing.location}</p>
-            <p><strong>₹{listing.price}</strong> / night</p>
-
-            <div style={{
-              display: "flex",
-              gap: "10px",
-              flexWrap: "wrap",
-              marginTop: "15px"
-            }}>
-              <button
-                onClick={() => editProperty(listing)}
-                style={primaryButton}
-              >
-                Edit Property
-              </button>
-
-              <button
-                onClick={() => deleteListing(listing._id)}
-                style={{
-                  ...secondaryButton,
-                  color: "#a33",
-                  borderColor: "#a33"
-                }}
-              >
-                Delete Property
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* CUSTOMER RESERVATIONS */}
-
-      <div style={{ marginTop: "50px" }}>
-        <h2>Customer Reservations ({reservations.length})</h2>
-
-        <p>Customers who have booked your properties.</p>
-
-        {reservationsLoading && <p>Loading reservations...</p>}
-
-        {!reservationsLoading && reservations.length === 0 && (
-          <p>No customer reservations found yet.</p>
-        )}
-
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          gap: "20px"
-        }}>
-          {reservations.map((booking) => (
-            <div
-              key={booking._id}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "12px",
-                padding: "20px",
-                background: "#fff"
-              }}
-            >
-              <h3>
-                {booking.listing?.title || "Property"}
-              </h3>
-
-              <p>
-                <strong>Location:</strong>{" "}
-                {booking.listing?.location || "Not available"}
-              </p>
-
-              <hr />
-
-              <h4>Customer Details</h4>
-
-              <p>
-                <strong>Name:</strong>{" "}
-                {booking.guest?.name || "Unavailable"}
-              </p>
-
-              <p>
-                <strong>Email:</strong>{" "}
-                {booking.guest?.email || "Unavailable"}
-              </p>
-
-              <hr />
-
-              <p>
-                <strong>Check-in:</strong>{" "}
-                {formatDate(booking.checkIn)}
-              </p>
-
-              <p>
-                <strong>Check-out:</strong>{" "}
-                {formatDate(booking.checkOut)}
-              </p>
-
-              <p>
-                <strong>Guests:</strong> {booking.guestsCount}
-              </p>
-
-              <p>
-                <strong>Total Amount:</strong> ₹{booking.totalPrice}
-              </p>
-
-              <p>
-                <strong>Status:</strong>{" "}
-                <span style={{ textTransform: "capitalize" }}>
-                  {booking.status}
-                </span>
-              </p>
-
-              {booking.status === "pending" && (
-                <div style={{
-                  display: "flex",
-                  gap: "10px",
-                  marginTop: "15px",
-                  flexWrap: "wrap"
-                }}>
-                  <button
-                    disabled={updatingBooking === booking._id}
-                    onClick={() =>
-                      updateReservation(booking._id, "confirmed")
-                    }
-                  >
-                    Confirm Booking
-                  </button>
-
-                  <button
-                    disabled={updatingBooking === booking._id}
-                    onClick={() =>
-                      updateReservation(booking._id, "cancelled")
-                    }
-                  >
-                    Cancel Booking
-                  </button>
-                </div>
-              )}
-
-              {updatingBooking === booking._id && (
-                <p>Updating reservation...</p>
-              )}
-            </div>
-          ))}
+  if (!token || user?.role !== "host") {
+    return (
+      <div className="host-access-page">
+        <div className="host-access-card">
+          <span className="host-dashboard-eyebrow">STAYNEST HOST STUDIO</span>
+          <h1>Access restricted</h1>
+          <p>Only authorized hosts can access this dashboard.</p>
+          <a href="/" className="host-primary-button">Return Home</a>
         </div>
       </div>
+    );
+  }
 
+  return (
+    <div className="host-dashboard-page">
+
+      <header className="host-dashboard-hero">
+        <div className="host-dashboard-topline">
+          <span className="host-dashboard-brand">STAYNEST</span>
+          <span className="host-dashboard-role">HOST STUDIO</span>
+        </div>
+
+        <div className="host-dashboard-welcome">
+          <div>
+            <span className="host-dashboard-eyebrow">
+              YOUR PROPERTY MANAGEMENT SPACE
+            </span>
+
+            <h1>Welcome back{user?.name ? `, ${user.name}` : ""}.</h1>
+
+            <p>
+              Manage your spaces, welcome your guests and grow your hosting journey.
+            </p>
+          </div>
+
+          <button
+            className="host-primary-button"
+            onClick={() => {
+              if (showForm) {
+                resetForm();
+              } else {
+                setForm(emptyForm);
+                setEditingId(null);
+                setShowForm(true);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+          >
+            {showForm ? "Close form" : "+ Add a property"}
+          </button>
+        </div>
+      </header>
+
+      <main className="host-dashboard-container">
+
+        {message && (
+          <div className="host-dashboard-message">
+            <span>{message}</span>
+            <button onClick={() => setMessage("")}>×</button>
+          </div>
+        )}
+
+        <section className="host-stats-grid">
+
+          <div className="host-stat-card">
+            <span className="host-stat-icon">⌂</span>
+            <span className="host-stat-label">YOUR PROPERTIES</span>
+            <strong>{loading ? "—" : listings.length}</strong>
+            <p>Spaces you manage</p>
+          </div>
+
+          <div className="host-stat-card">
+            <span className="host-stat-icon">✦</span>
+            <span className="host-stat-label">RESERVATIONS</span>
+            <strong>{reservationsLoading ? "—" : reservations.length}</strong>
+            <p>Guest reservations received</p>
+          </div>
+
+          <div className="host-stat-card">
+            <span className="host-stat-icon">◷</span>
+            <span className="host-stat-label">AWAITING ACTION</span>
+            <strong>{reservationsLoading ? "—" : pendingCount}</strong>
+            <p>Pending reservations</p>
+          </div>
+
+          <div className="host-stat-card host-stat-highlight">
+            <span className="host-stat-icon">₹</span>
+            <span className="host-stat-label">CONFIRMED VALUE</span>
+            <strong>
+              {reservationsLoading
+                ? "—"
+                : `₹${totalRevenue.toLocaleString("en-IN")}`}
+            </strong>
+            <p>{confirmedCount} confirmed reservations</p>
+          </div>
+
+        </section>
+
+        {showForm && (
+          <section className="host-form-section" id="host-property-form">
+            <div className="host-section-heading">
+              <div>
+                <span className="host-dashboard-eyebrow">
+                  PROPERTY DETAILS
+                </span>
+                <h2>{editingId ? "Refine your property" : "List a new stay"}</h2>
+                <p>
+                  {editingId
+                    ? "Update your property information."
+                    : "Create a welcoming space for your future guests."}
+                </p>
+              </div>
+
+              <button className="host-close-button" onClick={resetForm}>
+                ×
+              </button>
+            </div>
+
+            <form
+              className="host-property-form"
+              onSubmit={editingId ? updateProperty : addProperty}
+            >
+              <div className="host-form-field host-field-full">
+                <label>PROPERTY NAME</label>
+                <input
+                  name="title"
+                  value={form.title}
+                  onChange={handleChange}
+                  placeholder="Example: The Garden Retreat"
+                  required
+                />
+              </div>
+
+              <div className="host-form-field host-field-full">
+                <label>DESCRIPTION</label>
+                <textarea
+                  name="description"
+                  value={form.description}
+                  onChange={handleChange}
+                  placeholder="Tell guests what makes your property special..."
+                  rows="4"
+                  required
+                />
+              </div>
+
+              <div className="host-form-field host-field-full">
+                <label>FULL PROPERTY ADDRESS</label>
+                <input
+                  name="location"
+                  value={form.location}
+                  onChange={handleChange}
+                  placeholder="Street, area, city, state, PIN code, India"
+                  required
+                />
+                <small>Enter a complete address to help place your property on the map.</small>
+              </div>
+
+              <div className="host-form-field">
+                <label>PRICE PER NIGHT (₹)</label>
+                <input
+                  type="number"
+                  name="price"
+                  value={form.price}
+                  onChange={handleChange}
+                  min="1"
+                  placeholder="2500"
+                  required
+                />
+              </div>
+
+              <div className="host-form-field">
+                <label>PROPERTY TYPE</label>
+                <select
+                  name="propertyType"
+                  value={form.propertyType}
+                  onChange={handleChange}
+                >
+                  <option value="Hotel">Hotel</option>
+                  <option value="Apartment">Apartment</option>
+                  <option value="Villa">Villa</option>
+                  <option value="House">House</option>
+                  <option value="Resort">Resort</option>
+                </select>
+              </div>
+
+              <div className="host-form-field host-field-full">
+                <label>PROPERTY IMAGE URL</label>
+                <input
+                  type="url"
+                  name="image"
+                  value={form.image}
+                  onChange={handleChange}
+                  placeholder="Paste a direct image URL"
+                />
+              </div>
+
+              <div className="host-form-field">
+                <label>BEDROOMS</label>
+                <input
+                  type="number"
+                  name="bedrooms"
+                  value={form.bedrooms}
+                  onChange={handleChange}
+                  min="1"
+                  required
+                />
+              </div>
+
+              <div className="host-form-field">
+                <label>BATHROOMS</label>
+                <input
+                  type="number"
+                  name="bathrooms"
+                  value={form.bathrooms}
+                  onChange={handleChange}
+                  min="1"
+                  required
+                />
+              </div>
+
+              <div className="host-form-field">
+                <label>MAXIMUM GUESTS</label>
+                <input
+                  type="number"
+                  name="maxGuests"
+                  value={form.maxGuests}
+                  onChange={handleChange}
+                  min="1"
+                  required
+                />
+              </div>
+
+              <div className="host-form-actions host-field-full">
+                <button type="submit" disabled={saving} className="host-primary-button">
+                  {saving
+                    ? editingId ? "Updating property..." : "Adding property..."
+                    : editingId ? "Save property changes" : "Publish property"}
+                </button>
+
+                <button type="button" onClick={resetForm} className="host-secondary-button">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        <section className="host-properties-section">
+          <div className="host-section-heading">
+            <div>
+              <span className="host-dashboard-eyebrow">YOUR COLLECTION</span>
+              <h2>My Properties</h2>
+              <p>All the places you currently manage.</p>
+            </div>
+            <span className="host-section-count">
+              {listings.length} {listings.length === 1 ? "PROPERTY" : "PROPERTIES"}
+            </span>
+          </div>
+
+          {loading && <p className="host-loading-text">Loading your properties...</p>}
+
+          {!loading && listings.length === 0 && (
+            <div className="host-empty-state">
+              <span>⌂</span>
+              <h3>Your hosting journey starts here.</h3>
+              <p>You haven't listed a property yet. Add your first stay to welcome guests.</p>
+              <button
+                className="host-primary-button"
+                onClick={() => setShowForm(true)}
+              >
+                + Add your first property
+              </button>
+            </div>
+          )}
+
+          <div className="host-properties-grid">
+            {listings.map((listing) => (
+              <article className="host-property-card" key={listing._id}>
+                <div className="host-property-image">
+                  {listing.images?.[0] ? (
+                    <img src={listing.images[0]} alt={listing.title} />
+                  ) : (
+                    <div className="host-property-no-image">STAYNEST</div>
+                  )}
+                  <span>{listing.propertyType || "Property"}</span>
+                </div>
+
+                <div className="host-property-content">
+                  <h3>{listing.title}</h3>
+                  <p className="host-property-location">⌖ {listing.location}</p>
+
+                  <div className="host-property-facts">
+                    <span>{listing.bedrooms ?? 1} Bedrooms</span>
+                    <span>{listing.bathrooms ?? 1} Bathrooms</span>
+                    <span>{listing.maxGuests ?? 2} Guests</span>
+                  </div>
+
+                  <div className="host-property-bottom">
+                    <div>
+                      <strong>₹{Number(listing.price || 0).toLocaleString("en-IN")}</strong>
+                      <span>/ night</span>
+                    </div>
+                  </div>
+
+                  <div className="host-property-actions">
+                    <button
+                      className="host-edit-button"
+                      onClick={() => editProperty(listing)}
+                    >
+                      Edit property
+                    </button>
+
+                    <button
+                      className="host-delete-button"
+                      onClick={() => deleteListing(listing._id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="host-reservations-section">
+          <div className="host-section-heading">
+            <div>
+              <span className="host-dashboard-eyebrow">GUEST EXPERIENCE</span>
+              <h2>Customer Reservations</h2>
+              <p>Review the guests who have chosen your properties.</p>
+            </div>
+            <span className="host-section-count">
+              {reservations.length} BOOKINGS
+            </span>
+          </div>
+
+          {reservationsLoading && (
+            <p className="host-loading-text">Loading reservations...</p>
+          )}
+
+          {!reservationsLoading && reservations.length === 0 && (
+            <div className="host-empty-state host-reservations-empty">
+              <span>✦</span>
+              <h3>No reservations just yet.</h3>
+              <p>Your guest bookings will appear here when customers reserve your properties.</p>
+            </div>
+          )}
+
+          <div className="host-reservations-grid">
+            {reservations.map((booking) => (
+              <article className="host-reservation-card" key={booking._id}>
+                <div className="host-reservation-top">
+                  <div>
+                    <span className="host-dashboard-eyebrow">PROPERTY RESERVED</span>
+                    <h3>{booking.listing?.title || "Property"}</h3>
+                    <p>⌖ {booking.listing?.location || "Location unavailable"}</p>
+                  </div>
+
+                  <span className={`host-reservation-status ${getStatusClass(booking.status)}`}>
+                    {booking.status || "pending"}
+                  </span>
+                </div>
+
+                <div className="host-guest-details">
+                  <span className="host-guest-avatar">
+                    {(booking.guest?.name || "G").charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <span>GUEST</span>
+                    <strong>{booking.guest?.name || "Unavailable"}</strong>
+                    <small>{booking.guest?.email || "Email unavailable"}</small>
+                  </div>
+                </div>
+
+                <div className="host-reservation-info">
+                  <div>
+                    <span>CHECK-IN</span>
+                    <strong>{formatDate(booking.checkIn)}</strong>
+                  </div>
+                  <div>
+                    <span>CHECK-OUT</span>
+                    <strong>{formatDate(booking.checkOut)}</strong>
+                  </div>
+                  <div>
+                    <span>GUESTS</span>
+                    <strong>{booking.guestsCount}</strong>
+                  </div>
+                </div>
+
+                <div className="host-reservation-bottom">
+                  <div>
+                    <span>TOTAL BOOKING VALUE</span>
+                    <strong>₹{Number(booking.totalPrice || 0).toLocaleString("en-IN")}</strong>
+                  </div>
+                </div>
+
+                {booking.status === "pending" && (
+                  <div className="host-reservation-actions">
+                    <button
+                      className="host-confirm-button"
+                      disabled={updatingBooking === booking._id}
+                      onClick={() => updateReservation(booking._id, "confirmed")}
+                    >
+                      {updatingBooking === booking._id ? "Updating..." : "Confirm booking"}
+                    </button>
+
+                    <button
+                      className="host-cancel-button"
+                      disabled={updatingBooking === booking._id}
+                      onClick={() => updateReservation(booking._id, "cancelled")}
+                    >
+                      Cancel booking
+                    </button>
+                  </div>
+                )}
+
+                {updatingBooking === booking._id && (
+                  <p className="host-updating-text">Updating reservation...</p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+
+      </main>
+
+      <footer className="host-dashboard-footer">
+        <span>STAYNEST</span>
+        <p>Thoughtful hosting. Memorable stays.</p>
+      </footer>
     </div>
   );
 }

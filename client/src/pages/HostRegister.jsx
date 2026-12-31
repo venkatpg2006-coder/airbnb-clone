@@ -1,13 +1,13 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../api";
 
 function HostRegister() {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    password: "",
-    otp: ""
+    password: ""
   });
 
   const [message, setMessage] = useState("");
@@ -18,31 +18,6 @@ function HostRegister() {
       ...form,
       [e.target.name]: e.target.value
     });
-  };
-
-  const sendOTP = async () => {
-    if (!form.email.trim()) {
-      setMessage("Please enter your authorized email address.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setMessage("");
-
-      const response = await api.post(
-        "/host-registration/send-otp",
-        { email: form.email }
-      );
-
-      setMessage(response.data.message);
-    } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to send OTP."
-      );
-    } finally {
-      setLoading(false);
-    }
   };
 
   const registerHost = async (e) => {
@@ -58,12 +33,13 @@ function HostRegister() {
       );
 
       setMessage(response.data.message);
+
       setForm({
         name: "",
         email: "",
-        password: "",
-        otp: ""
+        password: ""
       });
+
     } catch (error) {
       setMessage(
         error.response?.data?.message || "Registration failed."
@@ -74,99 +50,158 @@ function HostRegister() {
   };
 
   return (
-    <div style={{
-      maxWidth: "420px",
-      margin: "50px auto",
-      padding: "25px",
-      border: "1px solid #ddd",
-      borderRadius: "12px"
-    }}>
-      <h2>Become a Host</h2>
-      <p>Register using an email authorized by the admin.</p>
+    <div className="host-register-page">
 
-      <form onSubmit={registerHost}>
-        <input
-          name="name"
-          placeholder="Full Name"
-          value={form.name}
-          onChange={handleChange}
-          required
-          style={inputStyle}
-        />
+      <header className="host-register-nav">
+        <Link to="/" className="host-register-brand">
+          StayNest<span>.</span>
+        </Link>
 
-        <input
-          name="email"
-          type="email"
-          placeholder="Authorized Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-          style={inputStyle}
-        />
+        <Link to="/" className="host-register-back">
+          ← Back to Home
+        </Link>
+      </header>
 
-        <button
-          type="button"
-          onClick={sendOTP}
-          disabled={loading}
-          style={buttonStyle}
-        >
-          Send OTP
-        </button>
+      <main className="host-register-layout">
 
-        <input
-          name="otp"
-          placeholder="Enter 6-digit OTP"
-          value={form.otp}
-          onChange={handleChange}
-          maxLength="6"
-          required
-          style={inputStyle}
-        />
+        <section className="host-register-story">
+          <p className="host-register-eyebrow">
+            YOUR SPACE. YOUR STORY.
+          </p>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Create Password (minimum 8 characters)"
-          value={form.password}
-          onChange={handleChange}
-          minLength="8"
-          required
-          style={inputStyle}
-        />
+          <h1>
+            Open your doors
+            <br />
+            to <span>new journeys.</span>
+          </h1>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={buttonStyle}
-        >
-          Register as Host
-        </button>
-      </form>
+          <p className="host-register-description">
+            Turn your beautiful space into someone's favourite
+            destination. Join StayNest and begin your hosting journey.
+          </p>
 
-      {message && (
-        <p style={{ marginTop: "15px" }}>{message}</p>
-      )}
+          <div className="host-register-benefits">
+
+            <div className="host-benefit">
+              <span>01</span>
+              <div>
+                <h3>Share your space</h3>
+                <p>Welcome travellers into a place they can call home.</p>
+              </div>
+            </div>
+
+            <div className="host-benefit">
+              <span>02</span>
+              <div>
+                <h3>Manage your stays</h3>
+                <p>Keep track of guest reservations and your properties.</p>
+              </div>
+            </div>
+
+            <div className="host-benefit">
+              <span>03</span>
+              <div>
+                <h3>Grow your hosting journey</h3>
+                <p>Create meaningful stays and memorable experiences.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="host-register-note">
+            <span>✦</span>
+            Host registration requires an email authorized by StayNest Admin.
+          </div>
+        </section>
+
+        <section className="host-register-card">
+
+          <div className="host-register-card-heading">
+            <p className="host-register-card-eyebrow">
+              BECOME A HOST
+            </p>
+
+            <h2>Create your account</h2>
+
+            <p>
+              Complete the details below to register your host account.
+            </p>
+          </div>
+
+          <form onSubmit={registerHost} className="host-register-form">
+
+            <div className="host-register-field">
+              <label htmlFor="hostName">Full Name</label>
+              <input
+                id="hostName"
+                name="name"
+                type="text"
+                placeholder="Enter your full name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="host-register-field">
+              <label htmlFor="hostEmail">Authorized Email</label>
+              <input
+                id="hostEmail"
+                name="email"
+                type="email"
+                placeholder="Enter your authorized email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="host-register-field">
+              <label htmlFor="hostPassword">Create Password</label>
+              <input
+                id="hostPassword"
+                name="password"
+                type="password"
+                placeholder="Minimum 8 characters"
+                value={form.password}
+                onChange={handleChange}
+                minLength={8}
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="host-register-submit"
+            >
+              {loading ? "Creating Account..." : "Create Host Account"}
+              <span>→</span>
+            </button>
+
+          </form>
+
+          {message && (
+            <div className="host-register-message">
+              {message}
+            </div>
+          )}
+
+          <div className="host-register-footer">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </div>
+
+        </section>
+
+      </main>
+
+      <footer className="host-register-bottom">
+        <span>StayNest.</span>
+        <p>Thoughtfully hosted. Beautifully experienced.</p>
+      </footer>
+
     </div>
   );
 }
-
-const inputStyle = {
-  display: "block",
-  width: "100%",
-  padding: "12px",
-  margin: "12px 0",
-  boxSizing: "border-box"
-};
-
-const buttonStyle = {
-  width: "100%",
-  padding: "12px",
-  margin: "8px 0",
-  backgroundColor: "#ff385c",
-  color: "white",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer"
-};
 
 export default HostRegister;

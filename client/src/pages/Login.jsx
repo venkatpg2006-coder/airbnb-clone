@@ -29,7 +29,6 @@ export default function Login() {
         password
       });
 
-      // Verify selected account type
       if (res.data.user.role !== role) {
         setErr(
           `This account is registered as a ${
@@ -53,19 +52,24 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-icon">🏡</div>
+        <Link to="/" className="auth-brand">
+          <span className="auth-brand-mark">S</span>
+          <span>StayNest</span>
+        </Link>
 
-        <h1>Welcome back!</h1>
-
-        <p className="auth-subtitle">
-          Sign in to discover your next beautiful stay.
-        </p>
+        <div className="auth-heading">
+          <span className="auth-eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+          <h1>Welcome back.</h1>
+          <p>
+            Sign in and find a place that feels like home.
+          </p>
+        </div>
 
         <form className="auth-form" onSubmit={login}>
-
-          <label>Login as</label>
+          <label htmlFor="login-role">I want to sign in as</label>
 
           <select
+            id="login-role"
             value={role}
             onChange={(e) => setRole(e.target.value)}
           >
@@ -74,43 +78,50 @@ export default function Login() {
             <option value="admin">Admin</option>
           </select>
 
-          <label>Email address</label>
+          <label htmlFor="login-email">Email address</label>
 
           <input
+            id="login-email"
             type="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="login-password">Password</label>
 
           <input
+            id="login-password"
             type="password"
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
             required
           />
 
           {err && <p className="auth-error">{err}</p>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Signing in..." : "Sign in"}
+            {loading ? "Signing you in..." : "Sign in to StayNest"}
           </button>
         </form>
 
-        <div className="auth-footer">
-          <p>New to Airbnb?</p>
+        <div className="auth-divider">
+          <span>NEW TO STAYNEST?</span>
+        </div>
 
+        <div className="auth-footer">
+          <p>Create an account to discover beautiful stays.</p>
           <Link to="/register" className="signup-link">
-            Create a new account
+            Create your account →
           </Link>
         </div>
 
         <Link to="/" className="auth-home-link">
-          ← Back to home
+          ← Return to homepage
         </Link>
       </div>
     </div>

@@ -15,6 +15,7 @@ export default function ListingDetails() {
   const [guestsCount, setGuestsCount] = useState(1);
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(true);
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   const user = (() => {
     try {
@@ -28,7 +29,6 @@ export default function ListingDetails() {
   const isCustomer = Boolean(token && user?.role === "guest");
   const isHost = Boolean(token && user?.role === "host");
 
-  // REVIEW STATES
   const [reviews, setReviews] = useState({
     reviews: [],
     avg: 0,
@@ -39,7 +39,6 @@ export default function ListingDetails() {
   const [comment, setComment] = useState("");
   const [reviewMsg, setReviewMsg] = useState("");
 
-  // FETCH PROPERTY, BOOKINGS AND REVIEWS
   const fetchDetails = async () => {
     try {
       const [listingRes, bookingRes, reviewRes] = await Promise.all([
@@ -65,7 +64,6 @@ export default function ListingDetails() {
     fetchDetails();
   }, [id]);
 
-  // UNAVAILABLE DATES
   const excluded = [];
 
   blocked.forEach((booking) => {
@@ -78,7 +76,6 @@ export default function ListingDetails() {
     }
   });
 
-  // FORMAT DATES
   const formatDate = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -99,7 +96,6 @@ export default function ListingDetails() {
       ? nights * listing.price
       : 0;
 
-  // CUSTOMER BOOKING
   const book = async () => {
     try {
       setMsg("");
@@ -113,6 +109,16 @@ export default function ListingDetails() {
         setMsg("Please select valid check-in and check-out dates.");
         return;
       }
+
+      if (
+        Number(guestsCount) < 1 ||
+        Number(guestsCount) > listing.maxGuests
+      ) {
+        setMsg("Please select a valid number of guests.");
+        return;
+      }
+
+      setBookingLoading(true);
 
       const response = await api.post(
         "/bookings",
@@ -146,10 +152,11 @@ export default function ListingDetails() {
         error.response?.data?.message ||
         "Something went wrong. Please try again."
       );
+    } finally {
+      setBookingLoading(false);
     }
   };
 
-  // CUSTOMER REVIEW
   const submitReview = async () => {
     try {
       setReviewMsg("");
@@ -200,227 +207,357 @@ export default function ListingDetails() {
   };
 
   if (loading) {
-    return <p>Loading property details...</p>;
+    return (
+      <div className="details-loading">
+        <div className="details-spinner"></div>
+        <p>Preparing your stay...</p>
+      </div>
+    );
   }
 
   if (!listing) {
-    return <p>{msg || "Property not found."}</p>;
+    return (
+      <div className="details-loading">
+        <h2>Property unavailable</h2>
+        <p>{msg || "Property not found."}</p>
+        <Link to="/">Return home</Link>
+      </div>
+    );
   }
 
   return (
-    <div style={{
-      padding: "25px",
-      maxWidth: "900px",
-      margin: "auto"
-    }}>
+    <div className="listing-details-page">
 
-      <h1>{listing.title}</h1>
+      <div className="details-topbar">
+        <Link to="/" className="details-back">
+          ← Explore StayNest
+        </Link>
 
-      <p>{listing.location}</p>
+        <span className="details-brand">
+          StayNest
+        </span>
+      </div>
 
-      <p>{listing.description}</p>
+      <main className="details-container">
 
-      {listing.images?.map((image, index) => (
-        <img
-          key={index}
-          src={image}
-          alt={listing.title}
-          style={{
-            width: "100%",
-            maxHeight: "400px",
-            objectFit: "cover",
-            borderRadius: "12px",
-            marginBottom: "12px"
-          }}
-        />
-      ))}
+        <div className="details-heading">
+          <span className="details-eyebrow">
+            DISCOVER YOUR NEXT ESCAPE
+          </span>
 
-      <h3>₹{listing.price} / night</h3>
+          <h1>{listing.title}</h1>
 
-      <p>Maximum guests: {listing.maxGuests}</p>
+          <p className="details-location">
+            <span>⌖</span> {listing.location}
+          </p>
+        </div>
 
-      <hr />
-
-      {/* CUSTOMER BOOKING SECTION */}
-
-      {isCustomer && (
-        <>
-          <h2>Book Your Stay</h2>
-
-          <p>Check-in date</p>
-
-          <DatePicker
-            selected={checkIn}
-            onChange={(date) => {
-              setCheckIn(date);
-              setCheckOut(null);
-            }}
-            selectsStart
-            startDate={checkIn}
-            endDate={checkOut}
-            minDate={new Date()}
-            excludeDates={excluded}
-            placeholderText="Select check-in"
-          />
-
-          <p>Check-out date</p>
-
-          <DatePicker
-            selected={checkOut}
-            onChange={setCheckOut}
-            selectsEnd
-            startDate={checkIn}
-            endDate={checkOut}
-            minDate={checkIn || new Date()}
-            excludeDates={excluded}
-            placeholderText="Select check-out"
-          />
-
-          <p>Number of guests</p>
-
-          <input
-            type="number"
-            min="1"
-            max={listing.maxGuests}
-            value={guestsCount}
-            onChange={(e) => setGuestsCount(e.target.value)}
-          />
-
-          {nights > 0 && (
-            <div>
-              <p>{nights} nights × ₹{listing.price}</p>
-              <h3>Total: ₹{totalPrice}</h3>
+        <div className="details-gallery">
+          {listing.images?.length > 0 ? (
+            listing.images.slice(0, 5).map((image, index) => (
+              <div
+                className={`details-photo photo-${index + 1}`}
+                key={index}
+              >
+                <img
+                  src={image}
+                  alt={`${listing.title} ${index + 1}`}
+                />
+              </div>
+            ))
+          ) : (
+            <div className="details-no-image">
+              Property images unavailable
             </div>
           )}
-
-          <button
-            onClick={book}
-            disabled={
-              !checkIn ||
-              !checkOut ||
-              nights <= 0 ||
-              Number(guestsCount) < 1 ||
-              Number(guestsCount) > listing.maxGuests
-            }
-            style={{
-              marginTop: "15px",
-              padding: "12px 25px",
-              background: "#ff385c",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer"
-            }}
-          >
-            Book Now
-          </button>
-
-          <p>{msg}</p>
-        </>
-      )}
-
-      {/* HOST MESSAGE */}
-
-      {isHost && (
-        <div style={{
-          padding: "18px",
-          background: "#f2ece3",
-          borderRadius: "10px"
-        }}>
-          <h3>Host Account</h3>
-          <p>Hosts cannot book properties. Manage your properties and reservations from your dashboard.</p>
-          <Link to="/dashboard">Open Host Dashboard</Link>
         </div>
-      )}
 
-      {/* VISITOR MESSAGE */}
+        <div className="details-main-grid">
 
-      {!token && (
-        <div style={{
-          padding: "18px",
-          background: "#f2ece3",
-          borderRadius: "10px"
-        }}>
-          <h3>Want to book this property?</h3>
-          <p>Please sign in with your customer account to book your stay.</p>
-          <Link to="/login">Sign In</Link>
-          {" | "}
-          <Link to="/register">Create Account</Link>
+          <section className="details-information">
+
+            <div className="details-property-summary">
+              <div>
+                <span className="details-label">
+                  YOUR PRIVATE GETAWAY
+                </span>
+
+                <h2>About this stay</h2>
+              </div>
+
+              <div className="details-price-mobile">
+                ₹{listing.price}
+                <span> / night</span>
+              </div>
+            </div>
+
+            <div className="details-features">
+              <div>
+                <span className="feature-symbol">⌂</span>
+                <strong>{listing.propertyType || "Beautiful stay"}</strong>
+                <small>Property type</small>
+              </div>
+
+              <div>
+                <span className="feature-symbol">♙</span>
+                <strong>{listing.maxGuests}</strong>
+                <small>Maximum guests</small>
+              </div>
+
+              <div>
+                <span className="feature-symbol">★</span>
+                <strong>{Number(reviews.avg || 0).toFixed(1)}</strong>
+                <small>{reviews.count} reviews</small>
+              </div>
+            </div>
+
+            <div className="details-description">
+              <h2>A place to feel at home.</h2>
+              <p>{listing.description}</p>
+            </div>
+
+            <div className="details-review-section">
+              <span className="details-label">
+                GUEST EXPERIENCES
+              </span>
+
+              <h2>What guests are saying</h2>
+
+              <div className="review-overview">
+                <span>★</span>
+                <strong>
+                  {Number(reviews.avg || 0).toFixed(1)}
+                </strong>
+                <small>
+                  Based on {reviews.count} reviews
+                </small>
+              </div>
+
+              {reviews.reviews.length === 0 ? (
+                <p className="details-empty">
+                  No reviews yet. Be the first to share your experience!
+                </p>
+              ) : (
+                <div className="details-reviews">
+                  {reviews.reviews.map((review) => (
+                    <div className="details-review-card" key={review._id}>
+                      <div className="review-avatar">
+                        {(review.guest?.name || "G")
+                          .charAt(0)
+                          .toUpperCase()}
+                      </div>
+
+                      <div>
+                        <strong>
+                          {review.guest?.name || "Guest"}
+                        </strong>
+
+                        <p className="review-rating">
+                          {"★".repeat(Math.max(0, Math.min(5, Number(review.rating) || 0)))}
+                          <span> {review.rating}/5</span>
+                        </p>
+
+                        <p>{review.comment}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {isCustomer && (
+                <div className="details-write-review">
+                  <h3>Share your experience</h3>
+
+                  <label>How was your stay?</label>
+
+                  <select
+                    value={rating}
+                    onChange={(e) => setRating(e.target.value)}
+                  >
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="3">3 - Good</option>
+                    <option value="2">2 - Poor</option>
+                    <option value="1">1 - Very Poor</option>
+                  </select>
+
+                  <textarea
+                    placeholder="Tell us about your experience..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    rows="4"
+                  />
+
+                  <button
+                    className="details-review-button"
+                    onClick={submitReview}
+                  >
+                    Submit review
+                  </button>
+
+                  {reviewMsg && (
+                    <p className="details-feedback">{reviewMsg}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <aside className="details-booking-column">
+
+            <div className="details-booking-card">
+
+              <span className="details-label">
+                YOUR STAY AWAITS
+              </span>
+
+              <div className="details-booking-price">
+                <strong>₹{listing.price}</strong>
+                <span> / night</span>
+              </div>
+
+              <div className="details-booking-rating">
+                ★ {Number(reviews.avg || 0).toFixed(1)}
+                <span> · {reviews.count} reviews</span>
+              </div>
+
+              {isCustomer && (
+                <>
+                  <div className="booking-field">
+                    <label>CHECK-IN</label>
+                    <DatePicker
+                      selected={checkIn}
+                      onChange={(date) => {
+                        setCheckIn(date);
+                        setCheckOut(null);
+                      }}
+                      selectsStart
+                      startDate={checkIn}
+                      endDate={checkOut}
+                      minDate={new Date()}
+                      excludeDates={excluded}
+                      placeholderText="Choose arrival"
+                      dateFormat="dd MMM yyyy"
+                    />
+                  </div>
+
+                  <div className="booking-field">
+                    <label>CHECK-OUT</label>
+                    <DatePicker
+                      selected={checkOut}
+                      onChange={setCheckOut}
+                      selectsEnd
+                      startDate={checkIn}
+                      endDate={checkOut}
+                      minDate={checkIn || new Date()}
+                      excludeDates={excluded}
+                      placeholderText="Choose departure"
+                      dateFormat="dd MMM yyyy"
+                    />
+                  </div>
+
+                  <div className="booking-field">
+                    <label>GUESTS</label>
+                    <select
+                      value={guestsCount}
+                      onChange={(e) => setGuestsCount(e.target.value)}
+                    >
+                      {Array.from(
+                        { length: Math.max(1, Number(listing.maxGuests) || 1) },
+                        (_, index) => index + 1
+                      ).map((count) => (
+                        <option value={count} key={count}>
+                          {count} {count === 1 ? "Guest" : "Guests"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {nights > 0 && (
+                    <div className="details-price-breakdown">
+                      <p>
+                        ₹{listing.price} × {nights} nights
+                        <strong>₹{totalPrice.toLocaleString("en-IN")}</strong>
+                      </p>
+
+                      <div>
+                        Total
+                        <strong>
+                          ₹{totalPrice.toLocaleString("en-IN")}
+                        </strong>
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    className="details-book-button"
+                    onClick={book}
+                    disabled={
+                      bookingLoading ||
+                      !checkIn ||
+                      !checkOut ||
+                      nights <= 0 ||
+                      Number(guestsCount) < 1 ||
+                      Number(guestsCount) > listing.maxGuests
+                    }
+                  >
+                    {bookingLoading
+                      ? "Processing..."
+                      : "Reserve your stay →"}
+                  </button>
+
+                  <p className="details-booking-note">
+                    Choose your dates to reserve this property.
+                  </p>
+
+                  {msg && (
+                    <p className="details-feedback">{msg}</p>
+                  )}
+                </>
+              )}
+
+              {isHost && (
+                <div className="details-role-message">
+                  <h3>Welcome, Host</h3>
+                  <p>
+                    Hosts cannot book properties. Manage your properties
+                    and reservations from your dashboard.
+                  </p>
+                  <Link to="/dashboard">Open Host Dashboard →</Link>
+                </div>
+              )}
+
+              {!token && (
+                <div className="details-role-message">
+                  <h3>Ready for a getaway?</h3>
+                  <p>
+                    Sign in with your customer account to book this stay.
+                  </p>
+                  <Link to="/login">Sign in to continue →</Link>
+                  <Link to="/register">Create an account</Link>
+                </div>
+              )}
+
+              {token && !isCustomer && !isHost && (
+                <div className="details-role-message">
+                  <h3>Admin account</h3>
+                  <p>Admin accounts cannot book properties.</p>
+                </div>
+              )}
+
+            </div>
+
+            <div className="details-trust-card">
+              <span>✦</span>
+              <div>
+                <strong>A stay worth remembering</strong>
+                <p>Find comfort, discover places and make memories.</p>
+              </div>
+            </div>
+
+          </aside>
         </div>
-      )}
-
-      <hr />
-
-      {/* GUEST REVIEWS */}
-
-      <h2>Guest Reviews</h2>
-
-      <h3>
-        ⭐ {Number(reviews.avg || 0).toFixed(1)} ({reviews.count} reviews)
-      </h3>
-
-      {reviews.reviews.length === 0 ? (
-        <p>No reviews yet.</p>
-      ) : (
-        reviews.reviews.map((review) => (
-          <div key={review._id}>
-            <p>
-              <strong>{review.guest?.name || "Guest"}</strong>
-            </p>
-
-            <p>
-              {review.rating}/5 - {review.comment}
-            </p>
-
-            <hr />
-          </div>
-        ))
-      )}
-
-      {/* CUSTOMER REVIEW FORM */}
-
-      {isCustomer && (
-        <>
-          <h3>Write a Review</h3>
-
-          <label>Rating:</label>
-
-          <select
-            value={rating}
-            onChange={(e) => setRating(e.target.value)}
-          >
-            <option value="5">5 - Excellent</option>
-            <option value="4">4 - Very Good</option>
-            <option value="3">3 - Good</option>
-            <option value="2">2 - Poor</option>
-            <option value="1">1 - Very Poor</option>
-          </select>
-
-          <br /><br />
-
-          <textarea
-            placeholder="Write your experience..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            rows="4"
-            style={{
-              width: "100%",
-              padding: "12px",
-              borderRadius: "8px",
-              border: "1px solid #ccc"
-            }}
-          />
-
-          <br /><br />
-
-          <button onClick={submitReview}>
-            Submit Review
-          </button>
-
-          <p>{reviewMsg}</p>
-        </>
-      )}
-
+      </main>
     </div>
   );
 }
