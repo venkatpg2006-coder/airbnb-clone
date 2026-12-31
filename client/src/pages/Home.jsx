@@ -10,24 +10,69 @@ const categories = [
   {
     name: "Luxury Villas",
     description: "Relax in beautiful private villas",
-    image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=700"
+    image:
+      "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=900"
   },
   {
     name: "Mountain Homes",
     description: "Escape into peaceful mountains",
-    image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=700"
+    image:
+      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=900"
   },
   {
     name: "Modern Interiors",
     description: "Stay in stylish modern homes",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700"
+    image:
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900"
   },
   {
     name: "Beachside Stays",
     description: "Wake up to beautiful views",
-    image: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=700"
+    image:
+      "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=900"
   }
 ];
+
+function BrandLogo() {
+  return (
+    <Link to="/" className="brand">
+      <svg
+        className="brand-icon"
+        viewBox="0 0 48 48"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M9 40V21C9 12.7 15.7 6 24 6C32.3 6 39 12.7 39 21V40"
+          stroke="#B58A55"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+
+        <path
+          d="M16 40V22C16 17.6 19.6 14 24 14C28.4 14 32 17.6 32 22V40"
+          stroke="#B58A55"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        <path
+          d="M24 31C18 29 17 23 18 20C24 20 28 24 24 31Z"
+          fill="#183B32"
+        />
+
+        <path
+          d="M19 23L24 30"
+          stroke="#F8F5EF"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      <span>StayNest</span>
+    </Link>
+  );
+}
 
 export default function Home() {
   const [listings, setListings] = useState([]);
@@ -44,7 +89,10 @@ export default function Home() {
     window.location.href = "/";
   };
 
-  const fetchListings = async (searchCity = city, searchPrice = maxPrice) => {
+  const fetchListings = async (
+    searchCity = city,
+    searchPrice = maxPrice
+  ) => {
     setLoading(true);
     setError("");
 
@@ -73,11 +121,9 @@ export default function Home() {
     <div className="home">
 
       {/* NAVIGATION */}
+
       <nav className="home-nav">
-        <Link to="/" className="brand">
-          <span className="brand-icon">⌂</span>
-          Airbnb
-        </Link>
+        <BrandLogo />
 
         <div className="nav-links">
           <a href="#properties">Explore stays</a>
@@ -116,167 +162,100 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* HERO SECTION */}
+      {/* PANORAMIC HERO SECTION */}
+
       <Reveal>
-        <section
-          style={{
-            minHeight: "520px",
-            margin: "35px 3%",
-            borderRadius: "22px",
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-            backgroundImage:
-              "linear-gradient(90deg, rgba(0,0,0,0.72), rgba(0,0,0,0.08)), url('https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1800')",
-            backgroundSize: "cover",
-            backgroundPosition: "center"
-          }}
-        >
-          <div
-            className="hero-content"
-            style={{
-              padding: "55px",
-              maxWidth: "650px",
-              color: "white"
-            }}
-          >
-            <span
-              style={{
-                letterSpacing: "3px",
-                fontWeight: "bold",
-                fontSize: "13px"
-              }}
-            >
-              ✦ YOUR NEXT GETAWAY STARTS HERE
+        <section className="hero-section">
+          <div className="hero-content">
+
+            <span className="hero-eyebrow">
+              ✦ DISCOVER EXTRAORDINARY PLACES
             </span>
 
-            <h1
-              style={{
-                fontSize: "clamp(38px, 6vw, 68px)",
-                lineHeight: "1.12",
-                margin: "22px 0"
-              }}
-            >
-              Find a place
+            <h1>
+              Find your
               <br />
-              that feels like home.
+              perfect escape.
             </h1>
 
-            <p
-              style={{
-                fontSize: "18px",
-                lineHeight: "1.7",
-                color: "#f5f5f5"
-              }}
-            >
-              Discover stunning homestays, peaceful escapes
-              and unforgettable experiences across India.
+            <p>
+              Experience exceptional homestays, breathtaking
+              destinations and unforgettable moments.
+              Your next beautiful journey begins here.
             </p>
 
-            <a
-              href="#properties"
-              style={{
-                display: "inline-block",
-                marginTop: "25px",
-                padding: "15px 27px",
-                background: "#c46e50",
-                color: "white",
-                borderRadius: "30px",
-                textDecoration: "none",
-                fontWeight: "bold"
-              }}
-            >
-              Explore stays →
+            <a href="#properties" className="hero-cta">
+              Explore our stays <span>→</span>
             </a>
+
+          </div>
+
+          <div className="hero-caption">
+            <span>EXPERIENCE THE EXTRAORDINARY</span>
+            <span>01 / INDIA</span>
           </div>
         </section>
       </Reveal>
 
       {/* STAY CATEGORIES */}
+
       <Reveal delay={100}>
-        <section style={{ padding: "35px 4%" }}>
-          <div style={{ marginBottom: "25px" }}>
-            <span
-              style={{
-                color: "#b66c50",
-                fontWeight: "bold",
-                letterSpacing: "2px",
-                fontSize: "12px"
-              }}
-            >
-              FIND YOUR STYLE
-            </span>
+        <section className="categories-section">
 
-            <h2 style={{ fontSize: "32px", margin: "10px 0" }}>
-              Explore beautiful stays
-            </h2>
+          <div className="category-heading">
+            <span className="eyebrow">FIND YOUR STYLE</span>
 
-            <p style={{ color: "#777" }}>
+            <h2>Explore beautiful stays</h2>
+
+            <p>
               From peaceful cottages to luxurious villas,
               find your perfect escape.
             </p>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
-              gap: "22px"
-            }}
-          >
+          <div className="categories-grid">
             {categories.map((category, index) => (
               <Reveal key={category.name} delay={index * 100}>
-                <div
-                  style={{
-                    borderRadius: "16px",
-                    overflow: "hidden",
-                    background: "white",
-                    boxShadow: "0 5px 22px rgba(0,0,0,0.09)"
-                  }}
-                >
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    loading="lazy"
-                    style={{
-                      width: "100%",
-                      height: "210px",
-                      objectFit: "cover",
-                      display: "block"
-                    }}
-                  />
+                <div className="category-card">
 
-                  <div style={{ padding: "17px" }}>
-                    <h3 style={{ margin: "0 0 8px" }}>
-                      {category.name}
-                    </h3>
-
-                    <p
-                      style={{
-                        margin: 0,
-                        color: "#777",
-                        fontSize: "14px"
-                      }}
-                    >
-                      {category.description}
-                    </p>
+                  <div className="category-image">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      loading="lazy"
+                    />
                   </div>
+
+                  <div className="category-info">
+                    <h3>{category.name}</h3>
+                    <p>{category.description}</p>
+                  </div>
+
                 </div>
               </Reveal>
             ))}
           </div>
+
         </section>
       </Reveal>
 
-      {/* SEARCH */}
+      {/* SEARCH SECTION */}
+
       <Reveal delay={150}>
         <section className="search-section">
+
           <div className="search-heading">
-            <span>PLAN YOUR TRIP</span>
+            <span>PLAN YOUR NEXT JOURNEY</span>
+
             <h2>Where would you like to stay?</h2>
+
+            <p>
+              Discover a beautiful place that matches your plans.
+            </p>
           </div>
 
           <div className="filters">
+
             <div className="filter-field">
               <label>DESTINATION</label>
 
@@ -302,23 +281,33 @@ export default function Home() {
             <button onClick={() => fetchListings()}>
               Search stays →
             </button>
+
           </div>
+
         </section>
       </Reveal>
 
       {/* PROPERTY LISTINGS */}
+
       <Reveal delay={200}>
         <section className="properties-section" id="properties">
+
           <div className="section-heading">
+
             <div>
-              <span>CURATED FOR YOU</span>
+              <span className="eyebrow">CURATED FOR YOU</span>
+
               <h2>Discover beautiful stays</h2>
-              <p>Find your perfect place for your next journey.</p>
+
+              <p>
+                Find your perfect place for your next journey.
+              </p>
             </div>
 
             <span className="property-count">
               {listings.length} properties
             </span>
+
           </div>
 
           {loading && (
@@ -331,8 +320,11 @@ export default function Home() {
 
           {!loading && !error && listings.length === 0 && (
             <div className="empty-state">
+
               <span>🏡</span>
+
               <h3>No properties found</h3>
+
               <p>
                 Try another destination or change your price filter.
               </p>
@@ -346,6 +338,7 @@ export default function Home() {
               >
                 Clear filters
               </button>
+
             </div>
           )}
 
@@ -358,41 +351,49 @@ export default function Home() {
                 />
               ))}
           </div>
+
         </section>
       </Reveal>
 
-      {/* MAP */}
+      {/* MAP SECTION */}
+
       <Reveal delay={250}>
         <section className="map-section" id="map">
+
           <div className="section-heading">
+
             <div>
-              <span>EXPLORE LOCATIONS</span>
+              <span className="eyebrow">EXPLORE LOCATIONS</span>
+
               <h2>Find stays on the map</h2>
+
               <p>
                 Explore where your next adventure could take you.
               </p>
             </div>
+
           </div>
 
           {!loading && !error && (
             <ListingsMap listings={listings} />
           )}
+
         </section>
       </Reveal>
 
       {/* FOOTER */}
+
       <footer className="home-footer">
-        <Link to="/" className="brand">
-          <span className="brand-icon">⌂</span>
-          Airbnb
-        </Link>
+
+        <BrandLogo />
 
         <p>
           Beautiful places. Memorable experiences.
           A place to call home.
         </p>
 
-        <span>© 2026 Airbnb. All rights reserved.</span>
+        <span>© 2026 StayNest. All rights reserved.</span>
+
       </footer>
 
     </div>
