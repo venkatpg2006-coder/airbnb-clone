@@ -2,6 +2,18 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 
+const emptyForm = {
+  title: "",
+  description: "",
+  location: "",
+  price: "",
+  image: "",
+  propertyType: "Hotel",
+  bedrooms: "1",
+  bathrooms: "1",
+  maxGuests: "2"
+};
+
 export default function Dashboard() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
   const token = localStorage.getItem("token");
@@ -15,20 +27,11 @@ export default function Dashboard() {
   const [message, setMessage] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   const [updatingBooking, setUpdatingBooking] = useState("");
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    location: "",
-    price: "",
-    image: "",
-    propertyType: "Hotel",
-    bedrooms: "1",
-    bathrooms: "1",
-    maxGuests: "2"
-  });
+  const [form, setForm] = useState(emptyForm);
 
   const headers = {
     Authorization: "Bearer " + token
@@ -40,12 +43,9 @@ export default function Dashboard() {
       const response = await api.get("/listings/mine/all", {
         headers
       });
-
       setListings(response.data);
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to load properties"
-      );
+      setMessage(error.response?.data?.message || "Unable to load properties");
     } finally {
       setLoading(false);
     }
@@ -57,12 +57,9 @@ export default function Dashboard() {
       const response = await api.get("/bookings/host/reservations", {
         headers
       });
-
       setReservations(response.data);
     } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to load reservations"
-      );
+      setMessage(error.response?.data?.message || "Unable to load reservations");
     } finally {
       setReservationsLoading(false);
     }
@@ -74,6 +71,13 @@ export default function Dashboard() {
       ...form,
       [e.target.name]: e.target.value
     });
+  };
+
+  // RESET FORM
+  const resetForm = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+    setShowForm(false);
   };
 
   // ADD NEW PROPERTY
@@ -105,23 +109,79 @@ export default function Dashboard() {
         ...previous
       ]);
 
-      setForm({
-        title: "",
-        description: "",
-        location: "",
-        price: "",
-        image: "",
-        propertyType: "Hotel",
-        bedrooms: "1",
-        bathrooms: "1",
-        maxGuests: "2"
-      });
-
-      setShowForm(false);
+      resetForm();
       setMessage("Property added successfully!");
     } catch (error) {
+      setMessage(error.response?.data?.message || "Unable to add property");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // OPEN PROPERTY FOR EDITING
+  const editProperty = (listing) => {
+    setEditingId(listing._id);
+
+    setForm({
+      title: listing.title || "",
+      description: listing.description || "",
+      location: listing.location || "",
+      price: String(listing.price ?? ""),
+      image: listing.images?.[0] || "",
+      propertyType: listing.propertyType || "Hotel",
+      bedrooms: String(listing.bedrooms ?? 1),
+      bathrooms: String(listing.bathrooms ?? 1),
+      maxGuests: String(listing.maxGuests ?? 2)
+    });
+
+    setShowForm(true);
+    setMessage("");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  };
+
+  // UPDATE EXISTING PROPERTY
+  const updateProperty = async (e) => {
+    e.preventDefault();
+    setMessage("");
+
+    try {
+      setSaving(true);
+
+      const propertyData = {
+        title: form.title,
+        description: form.description,
+        location: form.location,
+        price: Number(form.price),
+        images: form.image.trim() ? [form.image.trim()] : [],
+        propertyType: form.propertyType,
+        bedrooms: Number(form.bedrooms),
+        bathrooms: Number(form.bathrooms),
+        maxGuests: Number(form.maxGuests)
+      };
+
+      const response = await api.put(
+        "/listings/" + editingId,
+        propertyData,
+        { headers }
+      );
+
+      const updatedListing = response.data.listing;
+
+      setListings((previous) =>
+        previous.map((listing) =>
+          listing._id === editingId ? updatedListing : listing
+        )
+      );
+
+      resetForm();
+      setMessage("Property updated successfully!");
+    } catch (error) {
       setMessage(
-        error.response?.data?.message || "Unable to add property"
+        error.response?.data?.message || "Unable to update property"
       );
     } finally {
       setSaving(false);
@@ -137,18 +197,14 @@ export default function Dashboard() {
     if (!confirmDelete) return;
 
     try {
-      await api.delete("/listings/" + id, {
-        headers
-      });
+      await api.delete("/listings/" + id, { headers });
 
       setListings((previous) =>
         previous.filter((listing) => listing._id !== id)
       );
 
       setReservations((previous) =>
-        previous.filter(
-          (booking) => booking.listing?._id !== id
-        )
+        previous.filter((booking) => booking.listing?._id !== id)
       );
 
       setMessage("Property deleted successfully");
@@ -180,7 +236,6 @@ export default function Dashboard() {
       );
 
       await loadReservations();
-
       setMessage(`Reservation ${action}ed successfully.`);
     } catch (error) {
       setMessage(
@@ -221,6 +276,35 @@ export default function Dashboard() {
     });
   };
 
+  const inputStyle = {
+    width: "100%",
+    padding: "12px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    fontSize: "14px",
+    boxSizing: "border-box"
+  };
+
+  const primaryButton = {
+    padding: "12px 20px",
+    border: "none",
+    borderRadius: "8px",
+    background: "#304b3f",
+    color: "white",
+    cursor: "pointer",
+    fontWeight: "600"
+  };
+
+  const secondaryButton = {
+    padding: "12px 20px",
+    border: "1px solid #304b3f",
+    borderRadius: "8px",
+    background: "white",
+    color: "#304b3f",
+    cursor: "pointer",
+    fontWeight: "600"
+  };
+
   return (
     <div style={{
       maxWidth: "1150px",
@@ -235,7 +319,8 @@ export default function Dashboard() {
         <p style={{
           padding: "12px",
           background: "#f2ece3",
-          borderRadius: "8px"
+          borderRadius: "8px",
+          color: "#304b3f"
         }}>
           {message}
         </p>
@@ -246,15 +331,23 @@ export default function Dashboard() {
       <h2>My Properties ({listings.length})</h2>
 
       <button
-        onClick={() => setShowForm(!showForm)}
-        style={{ margin: "15px 0", padding: "12px 20px" }}
+        onClick={() => {
+          if (showForm) {
+            resetForm();
+          } else {
+            setForm(emptyForm);
+            setEditingId(null);
+            setShowForm(true);
+          }
+        }}
+        style={{ ...primaryButton, margin: "15px 0" }}
       >
         {showForm ? "Close Form" : "+ Add New Property"}
       </button>
 
       {showForm && (
         <form
-          onSubmit={addProperty}
+          onSubmit={editingId ? updateProperty : addProperty}
           style={{
             display: "grid",
             gap: "14px",
@@ -262,13 +355,15 @@ export default function Dashboard() {
             padding: "22px",
             border: "1px solid #ddd",
             borderRadius: "12px",
-            marginBottom: "30px"
+            marginBottom: "30px",
+            background: "#fff"
           }}
         >
-          <h2>Add a New Property</h2>
+          <h2>{editingId ? "Edit Property" : "Add a New Property"}</h2>
 
           <label>Property Name</label>
           <input
+            style={inputStyle}
             name="title"
             value={form.title}
             onChange={handleChange}
@@ -278,24 +373,28 @@ export default function Dashboard() {
 
           <label>Description</label>
           <textarea
+            style={inputStyle}
             name="description"
             value={form.description}
             onChange={handleChange}
             placeholder="Describe your property..."
             required
+            rows="4"
           />
 
-          
           <label>Full Property Address</label>
-<input
-  name="location"
-  value={form.location}
-  onChange={handleChange}
-  placeholder="House number, street, area, city, state, PIN code"
-  required
-/>
+          <input
+            style={inputStyle}
+            name="location"
+            value={form.location}
+            onChange={handleChange}
+            placeholder="House number, street, area, city, state, PIN code"
+            required
+          />
+
           <label>Price per night (₹)</label>
           <input
+            style={inputStyle}
             type="number"
             name="price"
             value={form.price}
@@ -306,6 +405,7 @@ export default function Dashboard() {
 
           <label>Property Image URL</label>
           <input
+            style={inputStyle}
             type="url"
             name="image"
             value={form.image}
@@ -315,6 +415,7 @@ export default function Dashboard() {
 
           <label>Property Type</label>
           <select
+            style={inputStyle}
             name="propertyType"
             value={form.propertyType}
             onChange={handleChange}
@@ -328,6 +429,7 @@ export default function Dashboard() {
 
           <label>Bedrooms</label>
           <input
+            style={inputStyle}
             type="number"
             name="bedrooms"
             value={form.bedrooms}
@@ -338,6 +440,7 @@ export default function Dashboard() {
 
           <label>Bathrooms</label>
           <input
+            style={inputStyle}
             type="number"
             name="bathrooms"
             value={form.bathrooms}
@@ -348,6 +451,7 @@ export default function Dashboard() {
 
           <label>Maximum Guests</label>
           <input
+            style={inputStyle}
             type="number"
             name="maxGuests"
             value={form.maxGuests}
@@ -356,9 +460,31 @@ export default function Dashboard() {
             required
           />
 
-          <button type="submit" disabled={saving}>
-            {saving ? "Adding Property..." : "Save Property"}
-          </button>
+          <div style={{
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap"
+          }}>
+            <button
+              type="submit"
+              disabled={saving}
+              style={primaryButton}
+            >
+              {saving
+                ? editingId ? "Updating..." : "Adding..."
+                : editingId ? "Save Changes" : "Save Property"}
+            </button>
+
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                style={secondaryButton}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       )}
 
@@ -379,7 +505,8 @@ export default function Dashboard() {
             style={{
               border: "1px solid #ddd",
               padding: "15px",
-              borderRadius: "12px"
+              borderRadius: "12px",
+              background: "#fff"
             }}
           >
             {listing.images?.length > 0 && (
@@ -399,9 +526,30 @@ export default function Dashboard() {
             <p>{listing.location}</p>
             <p><strong>₹{listing.price}</strong> / night</p>
 
-            <button onClick={() => deleteListing(listing._id)}>
-              Delete Property
-            </button>
+            <div style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+              marginTop: "15px"
+            }}>
+              <button
+                onClick={() => editProperty(listing)}
+                style={primaryButton}
+              >
+                Edit Property
+              </button>
+
+              <button
+                onClick={() => deleteListing(listing._id)}
+                style={{
+                  ...secondaryButton,
+                  color: "#a33",
+                  borderColor: "#a33"
+                }}
+              >
+                Delete Property
+              </button>
+            </div>
           </div>
         ))}
       </div>
