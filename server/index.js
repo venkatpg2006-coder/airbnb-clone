@@ -15,6 +15,7 @@ const bookingRoutes = require("./routes/bookings");
 const reviewRoutes = require("./routes/reviews");
 const adminRoutes = require("./routes/admin");
 const hostRegistrationRoutes = require("./routes/hostRegistration");
+const messageRoutes = require("./routes/messages");
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/host-registration", hostRegistrationRoutes);
+app.use("/api/messages", messageRoutes);
 
 // Test API route
 app.get("/", (req, res) => {

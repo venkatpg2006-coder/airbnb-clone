@@ -84,9 +84,15 @@ export default function MyBookings() {
           </p>
         </div>
 
-        <Link to="/" className="bookings-explore-button">
-          Explore stays →
-        </Link>
+        <div className="bookings-header-actions">
+  <Link to="/messages" className="bookings-messages-button">
+    ✉ Messages
+  </Link>
+
+  <Link to="/" className="bookings-explore-button">
+    Explore stays →
+  </Link>
+</div>
       </header>
 
       <main className="bookings-container">

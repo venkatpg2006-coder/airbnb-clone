@@ -3697,3 +3697,683 @@ select {
     font-size: 32px;
   }
 }
+
+
+/* PREMIUM MESSAGING PAGE */
+
+.messages-page {
+  min-height: 100vh;
+  padding: 55px 7%;
+  background: #f8f7f4;
+  color: #292929;
+}
+
+.messages-header {
+  margin-bottom: 30px;
+}
+
+.messages-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.messages-header p {
+  color: #777;
+}
+
+.messages-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  min-height: 620px;
+  background: white;
+  border: 1px solid #e9e5df;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.04);
+}
+
+.conversation-list {
+  padding: 25px;
+  border-right: 1px solid #eeeae5;
+  background: #fff;
+}
+
+.conversation-list h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.conversation-item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1px solid #eeeae5;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.conversation-item:hover,
+.conversation-item.active {
+  background: #f8f5ef;
+  border-color: #b99a68;
+}
+
+.conversation-item strong {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.conversation-item span {
+  font-size: 13px;
+  color: #8b7657;
+  margin-bottom: 7px;
+}
+
+.conversation-item small {
+  color: #777;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+}
+
+.chat-header {
+  padding: 22px 28px;
+  border-bottom: 1px solid #eeeae5;
+}
+
+.chat-header h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+.chat-header p {
+  color: #8b7657;
+  font-size: 13px;
+}
+.chat-messages {
+  flex: 1;
+  min-height: 400px;
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #f7f7f5;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: 70%;
+  padding: 13px 18px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.chat-message p {
+  margin: 0 0 7px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.chat-message small {
+  font-size: 10px;
+  opacity: 0.7;
+  align-self: flex-end;
+}
+
+.chat-message.sent {
+  align-self: flex-end;
+  background: #8b7657;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-message.received {
+  align-self: flex-start;
+  background: white;
+  color: #292929;
+  border: 1px solid #eeeae5;
+  border-bottom-left-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .chat-message {
+    max-width: 85%;
+  }
+
+  .chat-messages {
+    padding: 15px;
+  }
+}
+
+.chat-form {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #eeeae5;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+  border: 1px solid #ddd5ca;
+  border-radius: 30px;
+  outline: none;
+}
+
+.chat-form input:focus {
+  border-color: #8b7657;
+}
+
+.chat-form button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 30px;
+  background: #8b7657;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.empty-chat {
+  margin: auto;
+  text-align: center;
+  padding: 30px;
+}
+
+.empty-chat p {
+  color: #888;
+  margin-top: 8px;
+}
+
+.message-error {
+  color: #b42318;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 768px) {
+  .messages-page {
+    padding: 30px 15px;
+  }
+
+  .messages-header h1 {
+    font-size: 36px;
+  }
+
+  .messages-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .conversation-list {
+    border-right: none;
+    border-bottom: 1px solid #eeeae5;
+  }
+
+  .chat-message {
+    max-width: 88%;
+  }
+
+  .chat-messages {
+    min-height: 350px;
+  }
+}
+
+.details-contact-host-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #8b7657;
+  border-radius: 12px;
+  color: #8b7657;
+  background: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.details-contact-host-button:hover {
+  background: #8b7657;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.host-dashboard-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.host-messages-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 30px;
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.25s ease;
+}
+
+.host-messages-link:hover {
+  background: white;
+  color: #8b7657;
+}
+
+@media (max-width: 600px) {
+  .host-dashboard-nav {
+    gap: 8px;
+  }
+
+  .host-messages-link {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}
+
+.bookings-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.bookings-messages-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid #8b7657;
+  border-radius: 30px;
+  color: #8b7657;
+  background: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s ease;
+}
+
+.bookings-messages-button:hover {
+  background: #8b7657;
+  color: white;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+  .bookings-header-actions {
+    gap: 10px;
+  }
+
+  .bookings-messages-button {
+    padding: 11px 16px;
+    font-size: 12px;
+  }
+}
+
+/* Make sent messages clearly visible */
+.chat-message.sent p,
+.chat-message.sent small {
+  color: #ffffff !important;
+  opacity: 1;
+}
+
+/* Make received messages clearly visible */
+.chat-message.received p {
+  color: #292929 !important;
+}
+
+.chat-message.received small {
+  color: #666666 !important;
+  opacity: 1;
+}
+
+.chat-message p {
+  font-weight: 500;
+}
+
+/* Modern StayNest Messages Background */
+
+.messages-page {
+  background: linear-gradient(
+    135deg,
+    #e8edfa 0%,
+    #e6e1f3 50%,
+    #dceaf4 100%
+  ) !important;
+}
+
+.messages-layout {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 15px 45px rgba(45, 55, 90, 0.10);
+}
+
+.chat-messages {
+  background: linear-gradient(
+    145deg,
+    #f3f5fc,
+    #edf1fa
+  ) !important;
+}
+
+/* Fix selected conversation text visibility */
+
+.conversation-item.active strong {
+  color: #292929 !important;
+}
+
+.conversation-item.active span {
+  color: #8b7657 !important;
+}
+
+.conversation-item.active small {
+  color: #444444 !important;
+  opacity: 1 !important;
+}
+
+/* Normal conversation text */
+.conversation-item strong {
+  color: #292929;
+}
+
+.conversation-item span {
+  color: #8b7657;
+}
+
+.conversation-item small {
+  color: #555555;
+}
+
+/* =================================
+   STAYNEST LUXURY MESSAGING DESIGN
+================================= */
+
+.messages-page {
+  background:
+    linear-gradient(rgba(30, 24, 22, 0.35), rgba(30, 24, 22, 0.45)),
+    url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c")
+    center / cover fixed !important;
+  padding: 65px 7%;
+}
+
+/* Elegant typography */
+.messages-header h1 {
+  font-family: 'Cormorant Garamond', serif !important;
+  font-style: italic;
+  font-size: 58px;
+  color: #fffaf2;
+  letter-spacing: -1px;
+}
+
+.messages-header p {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 21px;
+  color: #f3e9dc;
+}
+
+/* Glass panels */
+.messages-layout {
+  background: rgba(255, 250, 244, 0.92) !important;
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.6);
+  box-shadow: 0 25px 70px rgba(0,0,0,0.2);
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+/* Conversation typography */
+.conversation-list h2,
+.chat-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 27px;
+}
+
+.conversation-item strong {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px;
+  font-style: italic;
+}
+
+/* Chat background */
+.chat-messages {
+  background: rgba(239, 232, 222, 0.65) !important;
+}
+
+/* Dark luxury sent bubbles */
+.chat-message.sent {
+  background: #493020 !important;
+  color: #fff !important;
+  border-radius: 18px 18px 4px 18px;
+}
+
+/* Cream received bubbles */
+.chat-message.received {
+  background: #fffaf2 !important;
+  color: #30251e !important;
+  border-radius: 18px 18px 18px 4px;
+}
+
+/* Dark message buttons */
+.chat-form button,
+.bookings-messages-button,
+.host-messages-link {
+  background: #39251b !important;
+  color: #fff !important;
+  border: 1px solid #39251b !important;
+  transition: 0.3s ease;
+}
+
+.chat-form button:hover,
+.bookings-messages-button:hover,
+.host-messages-link:hover {
+  background: #806044 !important;
+  transform: translateY(-2px);
+}
+
+.chat-form input {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .messages-page {
+    padding: 35px 4%;
+  }
+
+  .messages-header h1 {
+    font-size: 43px;
+  }
+}
+/* LUXURY CHAT TEXT VISIBILITY FIX */
+
+/* Messages sent by you */
+.chat-message.sent p,
+.chat-message.sent small {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Messages received from the other person */
+.chat-message.received p {
+  color: #30251e !important;
+  opacity: 1 !important;
+}
+
+.chat-message.received small {
+  color: #756354 !important;
+  opacity: 1 !important;
+}
+
+/* Conversation preview text */
+.conversation-item strong {
+  color: #30251e !important;
+}
+
+.conversation-item span,
+.conversation-item small {
+  color: #594536 !important;
+  opacity: 1 !important;
+}
+
+/* Selected conversation */
+.conversation-item.active strong,
+.conversation-item.active span,
+.conversation-item.active small {
+  color: #30251e !important;
+}
+/* STAYNEST FIXED CHAT INPUT */
+
+.messages-layout {
+  height: calc(100vh - 260px);
+  min-height: 520px;
+}
+
+.chat-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto;
+}
+
+.chat-form {
+  position: sticky;
+  bottom: 0;
+  flex-shrink: 0;
+  z-index: 10;
+  background: #fffaf2 !important;
+  border-top: 1px solid #e5d8c9;
+  padding: 16px 20px;
+}
+/* STAYNEST - FULL SCREEN MESSAGING LAYOUT */
+
+.messages-page {
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  box-sizing: border-box;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 7% 20px !important;
+}
+
+.messages-header {
+  flex-shrink: 0;
+  margin-bottom: 18px !important;
+}
+
+.messages-header h1 {
+  font-size: 46px !important;
+  margin: 0 0 5px !important;
+}
+
+.messages-header p {
+  margin: 0 !important;
+}
+
+.messages-layout {
+  flex: 1;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+}
+
+.conversation-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat-section {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto;
+}
+
+.chat-form {
+  flex-shrink: 0;
+  position: relative !important;
+  bottom: auto !important;
+}
+/* DARK & BOLD STAYNEST CHAT BUBBLES */
+
+/* Sent messages - right side */
+.chat-message.sent {
+  background: #302016 !important;
+  color: #ffffff !important;
+  border: 1px solid #493323;
+}
+
+.chat-message.sent p {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Received messages - left side */
+.chat-message.received {
+  background: #e4d5c3 !important;
+  color: #24180f !important;
+  border: 1px solid #cdb99f;
+}
+
+.chat-message.received p {
+  color: #24180f !important;
+  font-weight: 700 !important;
+}
+
+/* Timestamps */
+.chat-message.sent small {
+  color: #f2e8dc !important;
+}
+
+.chat-message.received small {
+  color: #574333 !important;
+}

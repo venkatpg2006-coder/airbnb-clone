@@ -412,9 +412,18 @@ export default function ListingDetails() {
               </span>
 
               <div className="details-booking-price">
-                <strong>₹{listing.price}</strong>
-                <span> / night</span>
-              </div>
+  <strong>₹{listing.price}</strong>
+  <span> / night</span>
+</div>
+
+{isCustomer && (
+  <Link
+    to={`/messages?listingId=${listing._id}`}
+    className="details-contact-host-button"
+  >
+    <span>✉</span> Contact Host
+  </Link>
+)}
 
               <div className="details-booking-rating">
                 ★ {Number(reviews.avg || 0).toFixed(1)}

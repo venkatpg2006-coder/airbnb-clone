@@ -1,3 +1,4 @@
+
 import AdminDashboard from "./pages/AdminDashboard";
 import HostRegister from "./pages/HostRegister";
 import { Routes, Route } from "react-router-dom";
@@ -8,6 +9,7 @@ import Register from "./pages/Register";
 import ListingDetails from "./pages/ListingDetails";
 import Dashboard from "./pages/Dashboard";
 import MyBookings from "./pages/MyBookings";
+import Messages from "./pages/Messages";
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
       <Route path="/dashboard" element={<Dashboard />} />
 
       <Route path="/my-bookings" element={<MyBookings />} />
+
+      <Route path="/messages" element={<Messages />} />
 
       <Route path="/host-register" element={<HostRegister />} />
 

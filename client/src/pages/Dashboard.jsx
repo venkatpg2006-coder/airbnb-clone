@@ -272,9 +272,16 @@ export default function Dashboard() {
 
       <header className="host-dashboard-hero">
         <div className="host-dashboard-topline">
-          <span className="host-dashboard-brand">STAYNEST</span>
-          <span className="host-dashboard-role">HOST STUDIO</span>
-        </div>
+  <span className="host-dashboard-brand">STAYNEST</span>
+
+  <div className="host-dashboard-nav">
+    <a href="/messages" className="host-messages-link">
+      ✉ Messages
+    </a>
+
+    <span className="host-dashboard-role">HOST STUDIO</span>
+  </div>
+</div>
 
         <div className="host-dashboard-welcome">
           <div>
