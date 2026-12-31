@@ -1,12 +1,13 @@
-
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+
 const User = require("../models/User");
+const AuthorizedHost = require("../models/AuthorizedHost");
 
 const router = express.Router();
 
-// CUSTOMER REGISTRATION
+// CUSTOMER AND HOST REGISTRATION
 router.post("/register", async (req, res) => {
   try {
     const name = String(req.body.name || "").trim();
@@ -29,18 +30,43 @@ router.post("/register", async (req, res) => {
 
     if (existingUser) {
       return res.status(409).json({
-        message: "This email already has an account."
+        message: "This email already has an account. Please log in."
       });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
+    // Create account initially as guest.
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
       role: "guest"
     });
+
+    // Check whether Admin authorized this email.
+    const authorization = await AuthorizedHost.findOneAndUpdate(
+      {
+        email,
+        status: "authorized"
+      },
+      {
+        $set: {
+          status: "claimed",
+          claimedBy: user._id,
+          claimedAt: new Date()
+        }
+      },
+      {
+        new: true
+      }
+    );
+
+    // Convert authorized account into host.
+    if (authorization) {
+      user.role = "host";
+      await user.save();
+    }
 
     const token = jwt.sign(
       { id: user._id },
@@ -98,6 +124,31 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({
         message: "Invalid email or password."
       });
+    }
+
+    // Promote an existing guest if Admin authorized their email.
+    if (user.role === "guest") {
+      const authorization = await AuthorizedHost.findOneAndUpdate(
+        {
+          email,
+          status: "authorized"
+        },
+        {
+          $set: {
+            status: "claimed",
+            claimedBy: user._id,
+            claimedAt: new Date()
+          }
+        },
+        {
+          new: true
+        }
+      );
+
+      if (authorization) {
+        user.role = "host";
+        await user.save();
+      }
     }
 
     const token = jwt.sign(
